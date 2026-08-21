@@ -1,0 +1,111 @@
+/*
+  ProductsBlog Design System
+  ==========================
+  Edit the CSS custom properties below to change the entire look and feel.
+  Colors, typography, spacing, shadows and radii are centralized here.
+*/
+
+:root {
+  /* ----------------------------------------------------------------- */
+  /* 1. Background & surface (layered depth)                            */
+  /* ----------------------------------------------------------------- */
+  --color-bg: #05070a;
+  --color-surface: #0f1218;
+  --color-surface-2: #161b24;
+  --color-surface-3: #1e2532;
+  --color-elevated: #2a3140;
+
+  /* ----------------------------------------------------------------- */
+  /* 2. Text colors                                                     */
+  /* ----------------------------------------------------------------- */
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-text-inverse: #0b0f17;
+
+  /* ----------------------------------------------------------------- */
+  /* 3. Brand & accent palette                                          */
+  /* ----------------------------------------------------------------- */
+  --color-primary: #22d3ee;
+  --color-primary-2: #06b6d4;
+  --color-secondary: #a78bfa;
+  --color-secondary-2: #8b5cf6;
+  --color-accent: #f472b6;
+  --color-accent-2: #ec4899;
+  --color-glow: rgba(34, 211, 238, 0.35);
+
+  /* ----------------------------------------------------------------- */
+  /* 4. Semantic feedback colors                                        */
+  /* ----------------------------------------------------------------- */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  /* ----------------------------------------------------------------- */
+  /* 5. Category accent colors                                          */
+  /* ----------------------------------------------------------------- */
+  --cat-gadgets: #22d3ee;
+  --cat-lifestyle: #a78bfa;
+  --cat-kitchen: #f472b6;
+  --cat-office: #34d399;
+  --cat-wearables: #fbbf24;
+  --cat-toys: #2dd4bf;
+  --cat-smart: #60a5fa;
+  --cat-eco: #86efac;
+
+  /* ----------------------------------------------------------------- */
+  /* 6. Gradients                                                       */
+  /* ----------------------------------------------------------------- */
+  --gradient-hero: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  --gradient-card: linear-gradient(160deg, rgba(34, 211, 238, 0.08), rgba(167, 139, 250, 0.04));
+  --gradient-shine: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%);
+  --gradient-border: linear-gradient(135deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+
+  /* ----------------------------------------------------------------- */
+  /* 7. Spacing scale                                                   */
+  /* ----------------------------------------------------------------- */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* ----------------------------------------------------------------- */
+  /* 8. Typography                                                      */
+  /* ----------------------------------------------------------------- */
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, Consolas, "Cascadia Code", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3.5rem;
+
+  /* ----------------------------------------------------------------- */
+  /* 9. Shape & elevation                                               */
+  /* ----------------------------------------------------------------- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 28px var(--color-glow);
+
+  /* ----------------------------------------------------------------- */
+  /* 10. Layout                                                         */
+  /* ----------------------------------------------------------------- */
+  --container-max: 1200px;
+  --header-height: 68px;
+
+  color-scheme: dark;
+}

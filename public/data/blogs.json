@@ -1,0 +1,35 @@
+[
+  {
+    "id": "b-001",
+    "title": "Why China's tiny gadgets keep winning",
+    "excerpt": "From foldable lamps to pocket translators, Chinese creators are reshaping what 'small' can do.",
+    "content": "China's maker ecosystem has spent the last decade racing from mass production to rapid invention. Today the most interesting products are not the big flagship phones, but the tiny gadgets that fit in a pocket and solve a daily problem.\n\nA translator that lives in your wallet. A planter that waters itself. A desk lamp that folds flat and follows your video calls. These items are affordable, beautifully packaged and often launched in weeks, not years.\n\nIn this post we look at three forces behind the trend: dense hardware supply chains, design studios in Shenzhen and Guangzhou, and a global audience hungry for clever, low-friction products.",
+    "image": "",
+    "author": "ProductsBlog Team",
+    "createdAt": "2026-08-18T08:00:00Z",
+    "category": "Trends",
+    "tags": ["gadgets", "China", "innovation"]
+  },
+  {
+    "id": "b-002",
+    "title": "Cozy tech: making your desk feel like home",
+    "excerpt": "How small devices can turn a sterile workspace into somewhere you actually want to be.",
+    "content": "Remote work gave us freedom, but it also gave us messy desks and bad lighting. The new wave of cozy tech is about softening that experience.\n\nThink warm LEDs that dim at sunset, portable espresso makers for mid-afternoon breaks, and air-purifier necklaces that feel like personal force fields.\n\nThe best cozy tech is invisible: it works quietly in the background, looks good on camera and does not fight your existing habits. We rounded up the most comfort-boosting picks from this month's submissions.",
+    "image": "",
+    "author": "ProductsBlog Team",
+    "createdAt": "2026-08-15T12:00:00Z",
+    "category": "Lifestyle",
+    "tags": ["home", "workspace", "comfort"]
+  },
+  {
+    "id": "b-003",
+    "title": "The rise of the personal-bubble device",
+    "excerpt": "Necklace purifiers, UV cases and mini sterilizers are changing how we think about clean air.",
+    "content": "Personal health devices used to be medical and intimidating. The new generation is wearable, decorative and sometimes a little sci-fi.\n\nA necklace that ionizes the air around your face. A toothbrush case that UV-sanitizes while you pack. A backpack that charges your phone with sunlight.\n\nThese products are not about treating illness; they are about creating a cleaner, calmer personal bubble. In this post we test three of the most popular devices and report what actually works.",
+    "image": "",
+    "author": "ProductsBlog Team",
+    "createdAt": "2026-08-12T09:00:00Z",
+    "category": "Health",
+    "tags": ["health", "wearables", "clean-tech"]
+  }
+]
