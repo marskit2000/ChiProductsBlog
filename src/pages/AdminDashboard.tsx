@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { FallbackImage } from '../components/FallbackImage';
 import { StyleEditor } from '../components/StyleEditor';
 import { AdminLogin } from '../components/AdminLogin';
+import { ImageUpload } from '../components/ImageUpload';
+import { ImageGalleryUpload } from '../components/ImageGalleryUpload';
+import { RichEditor } from '../components/RichEditor';
 import type { Product, Blog } from '../types';
 
 type Tab = 'product' | 'blog' | 'style';
@@ -81,6 +84,7 @@ function AdminDashboardContent() {
     price: '',
     origin: 'Made in China',
     image: '',
+    gallery: [] as string[],
     featured: false,
   });
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
@@ -94,6 +98,7 @@ function AdminDashboardContent() {
     author: 'ProductsBlog Team',
     image: '',
     featured: false,
+    productIds: [] as string[],
   });
   const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
 
@@ -107,6 +112,7 @@ function AdminDashboardContent() {
       price: '',
       origin: 'Made in China',
       image: '',
+      gallery: [],
       featured: false,
     });
     setEditingProductId(null);
@@ -147,6 +153,7 @@ function AdminDashboardContent() {
       price: product.price,
       origin: product.origin,
       image: product.image,
+      gallery: product.gallery,
       featured: product.featured,
     });
   };
@@ -174,6 +181,7 @@ function AdminDashboardContent() {
       author: 'ProductsBlog Team',
       image: '',
       featured: false,
+      productIds: [],
     });
     setEditingBlogId(null);
   };
@@ -212,6 +220,7 @@ function AdminDashboardContent() {
       author: blog.author,
       image: blog.image,
       featured: blog.featured,
+      productIds: blog.productIds,
     });
   };
 
@@ -227,6 +236,8 @@ function AdminDashboardContent() {
       setBlogError('Could not delete the blog post. Please try again.');
     }
   };
+
+  const selectedBlogProducts = products.filter((p) => blogForm.productIds.includes(p.id));
 
   return (
     <section className="section">
@@ -306,8 +317,21 @@ function AdminDashboardContent() {
                 <input id="p-origin" className="form-input" value={productForm.origin} onChange={(e) => setProductForm({ ...productForm, origin: e.target.value })} />
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="p-image">Image URL (optional)</label>
-                <input id="p-image" className="form-input" value={productForm.image} onChange={(e) => setProductForm({ ...productForm, image: e.target.value })} />
+                <ImageUpload
+                  value={productForm.image}
+                  folder="products"
+                  title={productForm.name}
+                  category={productForm.category}
+                  onChange={(image) => setProductForm({ ...productForm, image })}
+                />
+              </div>
+              <div className="form-group">
+                <ImageGalleryUpload
+                  images={productForm.gallery}
+                  title={productForm.name}
+                  category={productForm.category}
+                  onChange={(gallery) => setProductForm({ ...productForm, gallery })}
+                />
               </div>
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
                 <input type="checkbox" checked={productForm.featured} onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })} />
@@ -364,7 +388,19 @@ function AdminDashboardContent() {
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor="b-content">Content</label>
-                <textarea id="b-content" className="form-textarea" value={blogForm.content} onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })} required />
+                <RichEditor
+                  value={blogForm.content}
+                  onChange={(content) => setBlogForm({ ...blogForm, content })}
+                  productImages={selectedBlogProducts.flatMap((p) =>
+                    [p.image, ...p.gallery]
+                      .filter(Boolean)
+                      .map((src, i) => ({
+                        src,
+                        name: `${p.name}${i > 0 ? ` ${i + 1}` : ''}`,
+                        category: p.category,
+                      }))
+                  )}
+                />
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor="b-category">Category</label>
@@ -381,9 +417,72 @@ function AdminDashboardContent() {
                 <input id="b-author" className="form-input" value={blogForm.author} onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })} />
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="b-image">Image URL (optional)</label>
-                <input id="b-image" className="form-input" value={blogForm.image} onChange={(e) => setBlogForm({ ...blogForm, image: e.target.value })} />
+                <ImageUpload
+                  value={blogForm.image}
+                  folder="blogs"
+                  title={blogForm.title}
+                  category={blogForm.category}
+                  onChange={(image) => setBlogForm({ ...blogForm, image })}
+                />
               </div>
+
+              <div className="form-group">
+                <label className="form-label">Related products</label>
+                <div className="admin-product-picker">
+                  {products.map((p) => (
+                    <label key={p.id} className="admin-product-option">
+                      <input
+                        type="checkbox"
+                        checked={blogForm.productIds.includes(p.id)}
+                        onChange={(e) => {
+                          const next = e.target.checked
+                            ? [...blogForm.productIds, p.id]
+                            : blogForm.productIds.filter((id) => id !== p.id);
+                          setBlogForm({ ...blogForm, productIds: next });
+                        }}
+                      />
+                      <FallbackImage
+                        src={p.image}
+                        alt={p.name}
+                        title={p.name}
+                        category={p.category}
+                        type="product"
+                        className="admin-product-thumb"
+                      />
+                      <span className="admin-product-name">{p.name}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {selectedBlogProducts.length > 0 && (
+                  <div className="blog-product-images">
+                    <p className="form-label" style={{ marginTop: 'var(--space-md)' }}>Click a product image to use it as the blog cover:</p>
+                    <div className="blog-product-image-grid">
+                      {selectedBlogProducts.flatMap((p) =>
+                        [p.image, ...p.gallery].filter(Boolean).map((src, i) => (
+                          <button
+                            key={`${p.id}-${src}`}
+                            type="button"
+                            className="blog-product-image-btn"
+                            onClick={() => setBlogForm({ ...blogForm, image: src })}
+                            title={`Use image ${i + 1} from ${p.name}`}
+                          >
+                            <FallbackImage
+                              src={src}
+                              alt={`${p.name} ${i + 1}`}
+                              title={p.name}
+                              category={p.category}
+                              type="product"
+                              className="card-image"
+                            />
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
                 <input type="checkbox" checked={blogForm.featured} onChange={(e) => setBlogForm({ ...blogForm, featured: e.target.checked })} />
                 Featured in homepage carousel

@@ -13,6 +13,7 @@ interface BlogRow {
   category: string;
   tags: string[];
   featured: boolean;
+  product_ids: string[];
   created_at: string;
 }
 
@@ -27,6 +28,7 @@ function fromRow(row: BlogRow): Blog {
     category: row.category,
     tags: row.tags ?? [],
     featured: row.featured ?? false,
+    productIds: row.product_ids ?? [],
     createdAt: row.created_at,
   };
 }
@@ -57,6 +59,7 @@ export async function createBlog(input: Omit<Blog, 'id' | 'createdAt'>): Promise
       category: input.category,
       tags: input.tags,
       featured: input.featured,
+      product_ids: input.productIds,
     };
     const { data, error } = await supabase
       .from('blogs')
@@ -87,6 +90,7 @@ export async function updateBlog(
         category: input.category,
         tags: input.tags,
         featured: input.featured,
+        product_ids: input.productIds,
       })
       .eq('id', id)
       .select()

@@ -24,6 +24,7 @@ create table if not exists blogs (
   category text not null,
   tags text[] not null default '{}',
   featured boolean not null default false,
+  product_ids text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 
@@ -43,6 +44,17 @@ create policy "Authenticated delete products" on products for delete to authenti
 create policy "Authenticated insert blogs" on blogs for insert to authenticated with check (true);
 create policy "Authenticated update blogs" on blogs for update to authenticated using (true) with check (true);
 create policy "Authenticated delete blogs" on blogs for delete to authenticated using (true);
+
+-- -----------------------------------------------------------------
+-- Storage bucket for product/blog images
+-- -----------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('images', 'images', true)
+on conflict (id) do nothing;
+
+create policy "Public view images" on storage.objects for select using (bucket_id = 'images');
+create policy "Authenticated upload images" on storage.objects for insert to authenticated with check (bucket_id = 'images');
+create policy "Authenticated delete images" on storage.objects for delete to authenticated using (bucket_id = 'images');
 
 -- Seed data (matches current public/data/*.json)
 insert into products (id, name, tagline, description, image, category, tags, origin, featured, price, created_at) values

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { FallbackImage } from '../components/FallbackImage';
+import { ProductCard } from '../components/ProductCard';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, {
@@ -13,8 +14,12 @@ function formatDate(iso: string): string {
 
 export function BlogPost() {
   const { id } = useParams<{ id: string }>();
-  const { blogs, loading } = useData();
+  const { blogs, products, loading } = useData();
   const blog = useMemo(() => blogs.find((b) => b.id === id), [blogs, id]);
+  const relatedProducts = useMemo(
+    () => (blog ? products.filter((p) => blog.productIds.includes(p.id)) : []),
+    [blog, products]
+  );
 
   if (loading) {
     return (
@@ -57,11 +62,10 @@ export function BlogPost() {
             category={blog.category}
             type="blog"
           />
-          <div style={{ whiteSpace: 'pre-line', lineHeight: 1.8 }}>
-            {blog.content.split('\n\n').map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
-          </div>
+          <div
+            className="blog-content"
+            dangerouslySetInnerHTML={{ __html: blog.content }}
+          />
           <div className="detail-tags">
             {blog.tags.map((tag) => (
               <span key={tag} className="badge badge-accent">
@@ -76,6 +80,19 @@ export function BlogPost() {
             ← Back to blog
           </Link>
         </article>
+
+        {relatedProducts.length > 0 && (
+          <aside style={{ marginTop: 'var(--space-2xl)' }}>
+            <h2 className="section-header" style={{ marginBottom: 'var(--space-lg)' }}>
+              Products mentioned in this post
+            </h2>
+            <div className="grid">
+              {relatedProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </aside>
+        )}
       </div>
     </section>
   );

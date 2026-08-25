@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { FallbackImage } from '../components/FallbackImage';
@@ -15,6 +15,11 @@ export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const { products, loading } = useData();
   const product = useMemo(() => products.find((p) => p.id === id), [products, id]);
+  const [activeImage, setActiveImage] = useState<string>(product?.image ?? '');
+
+  useEffect(() => {
+    setActiveImage(product?.image ?? '');
+  }, [product?.image, product?.gallery]);
 
   if (loading) {
     return (
@@ -46,13 +51,35 @@ export function ProductDetail() {
         <div className="detail-layout">
           <div className="detail-image">
             <FallbackImage
-              src={product.image}
+              src={activeImage}
               alt={product.name}
               title={product.name}
               category={product.category}
               type="product"
               className="card-image"
             />
+            {product.gallery.length > 0 && (
+              <div className="product-gallery">
+                {[product.image, ...product.gallery].map((src, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`product-gallery-thumb ${src === activeImage ? 'active' : ''}`}
+                    onClick={() => setActiveImage(src)}
+                    aria-label={`View image ${i + 1}`}
+                  >
+                    <FallbackImage
+                      src={src}
+                      alt={`${product.name} ${i + 1}`}
+                      title={product.name}
+                      category={product.category}
+                      type="product"
+                      className="card-image"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="detail-body">
             <div className="detail-meta">

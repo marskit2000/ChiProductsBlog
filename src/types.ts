@@ -3,7 +3,8 @@ export interface Product {
   name: string;
   tagline: string;
   description: string;
-  image: string;
+  image: string; // cover/hero image
+  gallery: string[]; // up to 3 additional images
   category: string;
   tags: string[];
   createdAt: string; // ISO date
@@ -23,6 +24,7 @@ export interface Blog {
   category: string;
   tags: string[];
   featured: boolean;
+  productIds: string[]; // related products whose images/content can be used
 }
 
 export interface DataContextType {

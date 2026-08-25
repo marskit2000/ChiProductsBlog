@@ -14,6 +14,7 @@ interface ProductRow {
   origin: string;
   featured: boolean;
   price: string;
+  gallery: string[];
   created_at: string;
 }
 
@@ -24,6 +25,7 @@ function fromRow(row: ProductRow): Product {
     tagline: row.tagline,
     description: row.description,
     image: row.image ?? '',
+    gallery: row.gallery ?? [],
     category: row.category,
     tags: row.tags ?? [],
     origin: row.origin,
@@ -62,6 +64,7 @@ export async function createProduct(
       origin: input.origin,
       featured: input.featured,
       price: input.price,
+      gallery: input.gallery,
     };
     const { data, error } = await supabase
       .from('products')
@@ -93,6 +96,7 @@ export async function updateProduct(
         origin: input.origin,
         featured: input.featured,
         price: input.price,
+        gallery: input.gallery,
       })
       .eq('id', id)
       .select()

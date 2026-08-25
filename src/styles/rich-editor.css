@@ -1,0 +1,128 @@
+.rich-editor {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+
+.rich-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-surface-3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  align-items: center;
+}
+
+.rich-editor-toolbar button {
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.rich-editor-toolbar button:hover,
+.rich-editor-toolbar button.active {
+  background: var(--color-elevated);
+  border-color: var(--color-primary);
+}
+
+.rich-editor-content {
+  padding: var(--space-md);
+  min-height: 180px;
+}
+
+.rich-editor-content .ProseMirror {
+  outline: none;
+  min-height: 180px;
+  color: var(--color-text);
+  line-height: 1.7;
+}
+
+.rich-editor-content .ProseMirror p {
+  margin: 0 0 var(--space-md);
+  color: var(--color-text);
+}
+
+.rich-editor-content .ProseMirror h2 {
+  font-size: var(--text-2xl);
+  margin: var(--space-md) 0 var(--space-sm);
+}
+
+.rich-editor-content .ProseMirror ul,
+.rich-editor-content .ProseMirror ol {
+  padding-left: var(--space-lg);
+  margin: 0 0 var(--space-md);
+}
+
+.rich-editor-content .ProseMirror li {
+  margin-bottom: var(--space-xs);
+}
+
+.rich-editor-content .ProseMirror blockquote {
+  border-left: 3px solid var(--color-primary);
+  padding-left: var(--space-md);
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.rich-editor-content .ProseMirror img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  margin: var(--space-md) 0;
+}
+
+.rich-editor-image-menu {
+  position: relative;
+}
+
+.rich-editor-image-popover {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  z-index: 10;
+  width: 260px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: var(--space-sm);
+}
+
+.rich-editor-image-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+  cursor: pointer;
+  text-align: left;
+}
+
+.rich-editor-image-option:hover {
+  border-color: var(--color-primary);
+}
+
+.rich-editor-image-option span {
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--space-xs);
+}

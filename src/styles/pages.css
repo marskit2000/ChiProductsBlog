@@ -302,6 +302,55 @@
   .admin-panel { grid-template-columns: 1fr; }
 }
 
+.product-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.product-gallery-thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.product-gallery-thumb:hover,
+.product-gallery-thumb.active {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.blog-content {
+  line-height: 1.8;
+}
+
+.blog-content p {
+  margin-bottom: var(--space-md);
+  color: var(--color-text);
+}
+
+.blog-content h2 {
+  font-size: var(--text-2xl);
+  margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+.blog-content img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  margin: var(--space-md) 0;
+}
+
 /* Not found & about */
 .centered-page {
   text-align: center;
