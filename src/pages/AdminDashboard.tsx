@@ -7,9 +7,12 @@ import { AdminLogin } from '../components/AdminLogin';
 import { ImageUpload } from '../components/ImageUpload';
 import { ImageGalleryUpload } from '../components/ImageGalleryUpload';
 import { RichEditor } from '../components/RichEditor';
+import { ConfirmModal } from '../components/ConfirmModal';
 import type { Product, Blog } from '../types';
 
 type Tab = 'product' | 'blog' | 'style';
+type FormState = 'closed' | 'open' | 'closing';
+type DeleteTarget = { type: 'product' | 'blog'; id: string; name: string } | null;
 
 const PRODUCT_CATEGORIES = [
   'Gadgets',
@@ -23,6 +26,8 @@ const PRODUCT_CATEGORIES = [
 ];
 
 const BLOG_CATEGORIES = ['Trends', 'Lifestyle', 'Health'];
+
+const FORM_TRANSITION_MS = 300;
 
 function parseTags(value: string): string[] {
   return value
@@ -70,10 +75,18 @@ function AdminDashboardContent() {
     deleteBlog,
   } = useData();
   const [tab, setTab] = useState<Tab>('product');
+
   const [productSaving, setProductSaving] = useState(false);
   const [productError, setProductError] = useState<string | null>(null);
   const [blogSaving, setBlogSaving] = useState(false);
   const [blogError, setBlogError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+
+  const [productFormState, setProductFormState] = useState<FormState>('closed');
+  const [blogFormState, setBlogFormState] = useState<FormState>('closed');
+
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
 
   const [productForm, setProductForm] = useState({
     name: '',
@@ -87,7 +100,6 @@ function AdminDashboardContent() {
     gallery: [] as string[],
     featured: false,
   });
-  const [editingProductId, setEditingProductId] = useState<string | null>(null);
 
   const [blogForm, setBlogForm] = useState({
     title: '',
@@ -100,9 +112,8 @@ function AdminDashboardContent() {
     featured: false,
     productIds: [] as string[],
   });
-  const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
 
-  const resetProductForm = () => {
+  const clearProductForm = () => {
     setProductForm({
       name: '',
       tagline: '',
@@ -116,6 +127,38 @@ function AdminDashboardContent() {
       featured: false,
     });
     setEditingProductId(null);
+    setProductFormState('closed');
+    setProductError(null);
+  };
+
+  const openProductAdd = () => {
+    clearProductForm();
+    setProductFormState('open');
+  };
+
+  const openProductEdit = (product: Product) => {
+    setEditingProductId(product.id);
+    setProductForm({
+      name: product.name,
+      tagline: product.tagline,
+      description: product.description,
+      category: product.category,
+      tags: product.tags.join(', '),
+      price: product.price,
+      origin: product.origin,
+      image: product.image,
+      gallery: product.gallery,
+      featured: product.featured,
+    });
+    setProductFormState('open');
+  };
+
+  const closeProductForm = () => {
+    if (productFormState === 'closing') return;
+    setProductFormState('closing');
+    setTimeout(() => {
+      clearProductForm();
+    }, FORM_TRANSITION_MS);
   };
 
   const handleProductSubmit = async (e: React.FormEvent) => {
@@ -133,7 +176,7 @@ function AdminDashboardContent() {
       } else {
         await addProduct(product);
       }
-      resetProductForm();
+      closeProductForm();
     } catch (err) {
       console.error(err);
       setProductError('Could not save the product. Please try again.');
@@ -142,36 +185,22 @@ function AdminDashboardContent() {
     }
   };
 
-  const handleEditProduct = (product: Product) => {
-    setEditingProductId(product.id);
-    setProductForm({
-      name: product.name,
-      tagline: product.tagline,
-      description: product.description,
-      category: product.category,
-      tags: product.tags.join(', '),
-      price: product.price,
-      origin: product.origin,
-      image: product.image,
-      gallery: product.gallery,
-      featured: product.featured,
-    });
+  const handleDeleteProduct = (product: Product) => {
+    setDeleteTarget({ type: 'product', id: product.id, name: product.name });
   };
 
-  const handleCancelProduct = () => {
-    resetProductForm();
-  };
-
-  const handleDeleteProduct = async (id: string) => {
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget || deleteTarget.type !== 'product') return;
     try {
-      await deleteProduct(id);
+      await deleteProduct(deleteTarget.id);
+      setDeleteTarget(null);
     } catch (err) {
       console.error(err);
       setProductError('Could not delete the product. Please try again.');
     }
   };
 
-  const resetBlogForm = () => {
+  const clearBlogForm = () => {
     setBlogForm({
       title: '',
       excerpt: '',
@@ -184,6 +213,37 @@ function AdminDashboardContent() {
       productIds: [],
     });
     setEditingBlogId(null);
+    setBlogFormState('closed');
+    setBlogError(null);
+  };
+
+  const openBlogAdd = () => {
+    clearBlogForm();
+    setBlogFormState('open');
+  };
+
+  const openBlogEdit = (blog: Blog) => {
+    setEditingBlogId(blog.id);
+    setBlogForm({
+      title: blog.title,
+      excerpt: blog.excerpt,
+      content: blog.content,
+      category: blog.category,
+      tags: blog.tags.join(', '),
+      author: blog.author,
+      image: blog.image,
+      featured: blog.featured,
+      productIds: blog.productIds,
+    });
+    setBlogFormState('open');
+  };
+
+  const closeBlogForm = () => {
+    if (blogFormState === 'closing') return;
+    setBlogFormState('closing');
+    setTimeout(() => {
+      clearBlogForm();
+    }, FORM_TRANSITION_MS);
   };
 
   const handleBlogSubmit = async (e: React.FormEvent) => {
@@ -200,7 +260,7 @@ function AdminDashboardContent() {
       } else {
         await addBlog(blog);
       }
-      resetBlogForm();
+      closeBlogForm();
     } catch (err) {
       console.error(err);
       setBlogError('Could not save the blog post. Please try again.');
@@ -209,28 +269,15 @@ function AdminDashboardContent() {
     }
   };
 
-  const handleEditBlog = (blog: Blog) => {
-    setEditingBlogId(blog.id);
-    setBlogForm({
-      title: blog.title,
-      excerpt: blog.excerpt,
-      content: blog.content,
-      category: blog.category,
-      tags: blog.tags.join(', '),
-      author: blog.author,
-      image: blog.image,
-      featured: blog.featured,
-      productIds: blog.productIds,
-    });
+  const handleDeleteBlog = (blog: Blog) => {
+    setDeleteTarget({ type: 'blog', id: blog.id, name: blog.title });
   };
 
-  const handleCancelBlog = () => {
-    resetBlogForm();
-  };
-
-  const handleDeleteBlog = async (id: string) => {
+  const confirmDeleteBlog = async () => {
+    if (!deleteTarget || deleteTarget.type !== 'blog') return;
     try {
-      await deleteBlog(id);
+      await deleteBlog(deleteTarget.id);
+      setDeleteTarget(null);
     } catch (err) {
       console.error(err);
       setBlogError('Could not delete the blog post. Please try again.');
@@ -238,6 +285,211 @@ function AdminDashboardContent() {
   };
 
   const selectedBlogProducts = products.filter((p) => blogForm.productIds.includes(p.id));
+
+  const productFormClass = `admin-form-roller ${
+    productFormState === 'open' ? 'open' : productFormState === 'closing' ? 'closing' : ''
+  }`;
+  const blogFormClass = `admin-form-roller ${
+    blogFormState === 'open' ? 'open' : blogFormState === 'closing' ? 'closing' : ''
+  }`;
+
+  const productFormFields = (key: string) => (
+    <form key={key} className="admin-form form" onSubmit={handleProductSubmit}>
+      <h3 className="form-title">{editingProductId ? 'Edit product' : 'Add product'}</h3>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-name">Name</label>
+        <input id="p-name" className="form-input" value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} required />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-tagline">Tagline</label>
+        <input id="p-tagline" className="form-input" value={productForm.tagline} onChange={(e) => setProductForm({ ...productForm, tagline: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-desc">Description</label>
+        <textarea id="p-desc" className="form-textarea" value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} required />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-category">Category</label>
+        <select id="p-category" className="form-select" value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}>
+          {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-tags">Tags (comma separated)</label>
+        <input id="p-tags" className="form-input" value={productForm.tags} onChange={(e) => setProductForm({ ...productForm, tags: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-price">Price</label>
+        <input id="p-price" className="form-input" value={productForm.price} onChange={(e) => setProductForm({ ...productForm, price: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="p-origin">Origin</label>
+        <input id="p-origin" className="form-input" value={productForm.origin} onChange={(e) => setProductForm({ ...productForm, origin: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <ImageUpload
+          value={productForm.image}
+          folder="products"
+          title={productForm.name}
+          category={productForm.category}
+          onChange={(image) => setProductForm({ ...productForm, image })}
+        />
+      </div>
+      <div className="form-group">
+        <ImageGalleryUpload
+          images={productForm.gallery}
+          title={productForm.name}
+          category={productForm.category}
+          onChange={(gallery) => setProductForm({ ...productForm, gallery })}
+        />
+      </div>
+      <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+        <input type="checkbox" checked={productForm.featured} onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })} />
+        Featured on home
+      </label>
+      {productError && (
+        <p className="card-text" style={{ color: 'var(--color-danger)' }}>
+          {productError}
+        </p>
+      )}
+      <div style={{ display: 'flex', gap: 'var(--space-md)' }}>
+        <button type="submit" className="btn btn-primary" disabled={productSaving}>
+          {productSaving ? 'Saving…' : editingProductId ? 'Save changes' : 'Add product'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={closeProductForm} disabled={productSaving}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+
+  const blogFormFields = (key: string) => (
+    <form key={key} className="admin-form form" onSubmit={handleBlogSubmit}>
+      <h3 className="form-title">{editingBlogId ? 'Edit blog post' : 'Add blog post'}</h3>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-title">Title</label>
+        <input id="b-title" className="form-input" value={blogForm.title} onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })} required />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-excerpt">Excerpt</label>
+        <input id="b-excerpt" className="form-input" value={blogForm.excerpt} onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-content">Content</label>
+        <RichEditor
+          value={blogForm.content}
+          onChange={(content) => setBlogForm({ ...blogForm, content })}
+          productImages={selectedBlogProducts.flatMap((p) =>
+            [p.image, ...p.gallery]
+              .filter(Boolean)
+              .map((src, i) => ({
+                src,
+                name: `${p.name}${i > 0 ? ` ${i + 1}` : ''}`,
+                category: p.category,
+              }))
+          )}
+        />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-category">Category</label>
+        <select id="b-category" className="form-select" value={blogForm.category} onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}>
+          {BLOG_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-tags">Tags (comma separated)</label>
+        <input id="b-tags" className="form-input" value={blogForm.tags} onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="b-author">Author</label>
+        <input id="b-author" className="form-input" value={blogForm.author} onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })} />
+      </div>
+      <div className="form-group">
+        <ImageUpload
+          value={blogForm.image}
+          folder="blogs"
+          title={blogForm.title}
+          category={blogForm.category}
+          onChange={(image) => setBlogForm({ ...blogForm, image })}
+        />
+      </div>
+
+      <div className="form-group">
+        <label className="form-label">Related products</label>
+        <div className="admin-product-picker">
+          {products.map((p) => (
+            <label key={p.id} className="admin-product-option">
+              <input
+                type="checkbox"
+                checked={blogForm.productIds.includes(p.id)}
+                onChange={(e) => {
+                  const next = e.target.checked
+                    ? [...blogForm.productIds, p.id]
+                    : blogForm.productIds.filter((id) => id !== p.id);
+                  setBlogForm({ ...blogForm, productIds: next });
+                }}
+              />
+              <FallbackImage
+                src={p.image}
+                alt={p.name}
+                title={p.name}
+                category={p.category}
+                type="product"
+                className="admin-product-thumb"
+              />
+              <span className="admin-product-name">{p.name}</span>
+            </label>
+          ))}
+        </div>
+
+        {selectedBlogProducts.length > 0 && (
+          <div className="blog-product-images">
+            <p className="form-label" style={{ marginTop: 'var(--space-md)' }}>Click a product image to use it as the blog cover:</p>
+            <div className="blog-product-image-grid">
+              {selectedBlogProducts.flatMap((p) =>
+                [p.image, ...p.gallery].filter(Boolean).map((src, i) => (
+                  <button
+                    key={`${p.id}-${src}`}
+                    type="button"
+                    className="blog-product-image-btn"
+                    onClick={() => setBlogForm({ ...blogForm, image: src })}
+                    title={`Use image ${i + 1} from ${p.name}`}
+                  >
+                    <FallbackImage
+                      src={src}
+                      alt={`${p.name} ${i + 1}`}
+                      title={p.name}
+                      category={p.category}
+                      type="product"
+                      className="card-image"
+                    />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+        <input type="checkbox" checked={blogForm.featured} onChange={(e) => setBlogForm({ ...blogForm, featured: e.target.checked })} />
+        Featured in homepage carousel
+      </label>
+      {blogError && (
+        <p className="card-text" style={{ color: 'var(--color-danger)' }}>
+          {blogError}
+        </p>
+      )}
+      <div style={{ display: 'flex', gap: 'var(--space-md)' }}>
+        <button type="submit" className="btn btn-primary" disabled={blogSaving}>
+          {blogSaving ? 'Saving…' : editingBlogId ? 'Save changes' : 'Add blog post'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={closeBlogForm} disabled={blogSaving}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
 
   return (
     <section className="section">
@@ -284,243 +536,89 @@ function AdminDashboardContent() {
 
         {tab === 'product' ? (
           <div className="admin-panel">
-            <form className="admin-form form" onSubmit={handleProductSubmit}>
-              <h3>{editingProductId ? 'Edit product' : 'Add product'}</h3>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-name">Name</label>
-                <input id="p-name" className="form-input" value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-tagline">Tagline</label>
-                <input id="p-tagline" className="form-input" value={productForm.tagline} onChange={(e) => setProductForm({ ...productForm, tagline: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-desc">Description</label>
-                <textarea id="p-desc" className="form-textarea" value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-category">Category</label>
-                <select id="p-category" className="form-select" value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}>
-                  {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-tags">Tags (comma separated)</label>
-                <input id="p-tags" className="form-input" value={productForm.tags} onChange={(e) => setProductForm({ ...productForm, tags: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-price">Price</label>
-                <input id="p-price" className="form-input" value={productForm.price} onChange={(e) => setProductForm({ ...productForm, price: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="p-origin">Origin</label>
-                <input id="p-origin" className="form-input" value={productForm.origin} onChange={(e) => setProductForm({ ...productForm, origin: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <ImageUpload
-                  value={productForm.image}
-                  folder="products"
-                  title={productForm.name}
-                  category={productForm.category}
-                  onChange={(image) => setProductForm({ ...productForm, image })}
-                />
-              </div>
-              <div className="form-group">
-                <ImageGalleryUpload
-                  images={productForm.gallery}
-                  title={productForm.name}
-                  category={productForm.category}
-                  onChange={(gallery) => setProductForm({ ...productForm, gallery })}
-                />
-              </div>
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                <input type="checkbox" checked={productForm.featured} onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })} />
-                Featured on home
-              </label>
-              {productError && (
-                <p className="card-text" style={{ color: 'var(--color-danger)' }}>
-                  {productError}
-                </p>
-              )}
-              <div style={{ display: 'flex', gap: 'var(--space-md)' }}>
-                <button type="submit" className="btn btn-primary" disabled={productSaving}>
-                  {productSaving ? 'Saving…' : editingProductId ? 'Save changes' : 'Add product'}
-                </button>
-                {editingProductId && (
-                  <button type="button" className="btn btn-secondary" onClick={handleCancelProduct} disabled={productSaving}>
-                    Cancel
-                  </button>
-                )}
-              </div>
-            </form>
-
             <div className="admin-list">
               {loading ? (
                 <p className="card-text">Loading products…</p>
               ) : (
-                products.map((p) => (
-                  <div className="admin-item" key={p.id}>
-                    <FallbackImage src={p.image} alt={p.name} title={p.name} category={p.category} type="product" />
-                    <div className="admin-item-info">
-                      <div className="admin-item-title">{p.name}</div>
-                      <div className="admin-item-meta">{p.category} • {p.price} • {formatDate(p.createdAt)} {p.featured && '• Featured'}</div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => handleEditProduct(p)}>Edit</button>
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteProduct(p.id)}>Delete</button>
-                    </div>
+                <>
+                  <div className="admin-list-header">
+                    <h3>Products</h3>
+                    <button type="button" className="btn btn-primary" onClick={openProductAdd}>
+                      + Add product
+                    </button>
                   </div>
-                ))
+
+                  {productFormState !== 'closed' && !editingProductId && (
+                    <div className={productFormClass}>
+                      {productFormFields('product-add-form')}
+                    </div>
+                  )}
+
+                  {products.map((p) => (
+                    <div key={p.id}>
+                      <div className="admin-item">
+                        <FallbackImage src={p.image} alt={p.name} title={p.name} category={p.category} type="product" />
+                        <div className="admin-item-info">
+                          <div className="admin-item-title">{p.name}</div>
+                          <div className="admin-item-meta">{p.category} • {p.price} • {formatDate(p.createdAt)} {p.featured && '• Featured'}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => openProductEdit(p)}>Edit</button>
+                          <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteProduct(p)}>Delete</button>
+                        </div>
+                      </div>
+                      {productFormState !== 'closed' && editingProductId === p.id && (
+                        <div className={productFormClass}>
+                          {productFormFields(`product-edit-form-${p.id}`)}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </>
               )}
             </div>
           </div>
         ) : tab === 'blog' ? (
           <div className="admin-panel">
-            <form className="admin-form form" onSubmit={handleBlogSubmit}>
-              <h3>{editingBlogId ? 'Edit blog post' : 'Add blog post'}</h3>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-title">Title</label>
-                <input id="b-title" className="form-input" value={blogForm.title} onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-excerpt">Excerpt</label>
-                <input id="b-excerpt" className="form-input" value={blogForm.excerpt} onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-content">Content</label>
-                <RichEditor
-                  value={blogForm.content}
-                  onChange={(content) => setBlogForm({ ...blogForm, content })}
-                  productImages={selectedBlogProducts.flatMap((p) =>
-                    [p.image, ...p.gallery]
-                      .filter(Boolean)
-                      .map((src, i) => ({
-                        src,
-                        name: `${p.name}${i > 0 ? ` ${i + 1}` : ''}`,
-                        category: p.category,
-                      }))
-                  )}
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-category">Category</label>
-                <select id="b-category" className="form-select" value={blogForm.category} onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}>
-                  {BLOG_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-tags">Tags (comma separated)</label>
-                <input id="b-tags" className="form-input" value={blogForm.tags} onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="b-author">Author</label>
-                <input id="b-author" className="form-input" value={blogForm.author} onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <ImageUpload
-                  value={blogForm.image}
-                  folder="blogs"
-                  title={blogForm.title}
-                  category={blogForm.category}
-                  onChange={(image) => setBlogForm({ ...blogForm, image })}
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Related products</label>
-                <div className="admin-product-picker">
-                  {products.map((p) => (
-                    <label key={p.id} className="admin-product-option">
-                      <input
-                        type="checkbox"
-                        checked={blogForm.productIds.includes(p.id)}
-                        onChange={(e) => {
-                          const next = e.target.checked
-                            ? [...blogForm.productIds, p.id]
-                            : blogForm.productIds.filter((id) => id !== p.id);
-                          setBlogForm({ ...blogForm, productIds: next });
-                        }}
-                      />
-                      <FallbackImage
-                        src={p.image}
-                        alt={p.name}
-                        title={p.name}
-                        category={p.category}
-                        type="product"
-                        className="admin-product-thumb"
-                      />
-                      <span className="admin-product-name">{p.name}</span>
-                    </label>
-                  ))}
-                </div>
-
-                {selectedBlogProducts.length > 0 && (
-                  <div className="blog-product-images">
-                    <p className="form-label" style={{ marginTop: 'var(--space-md)' }}>Click a product image to use it as the blog cover:</p>
-                    <div className="blog-product-image-grid">
-                      {selectedBlogProducts.flatMap((p) =>
-                        [p.image, ...p.gallery].filter(Boolean).map((src, i) => (
-                          <button
-                            key={`${p.id}-${src}`}
-                            type="button"
-                            className="blog-product-image-btn"
-                            onClick={() => setBlogForm({ ...blogForm, image: src })}
-                            title={`Use image ${i + 1} from ${p.name}`}
-                          >
-                            <FallbackImage
-                              src={src}
-                              alt={`${p.name} ${i + 1}`}
-                              title={p.name}
-                              category={p.category}
-                              type="product"
-                              className="card-image"
-                            />
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                <input type="checkbox" checked={blogForm.featured} onChange={(e) => setBlogForm({ ...blogForm, featured: e.target.checked })} />
-                Featured in homepage carousel
-              </label>
-              {blogError && (
-                <p className="card-text" style={{ color: 'var(--color-danger)' }}>
-                  {blogError}
-                </p>
-              )}
-              <div style={{ display: 'flex', gap: 'var(--space-md)' }}>
-                <button type="submit" className="btn btn-primary" disabled={blogSaving}>
-                  {blogSaving ? 'Saving…' : editingBlogId ? 'Save changes' : 'Add blog post'}
-                </button>
-                {editingBlogId && (
-                  <button type="button" className="btn btn-secondary" onClick={handleCancelBlog} disabled={blogSaving}>
-                    Cancel
-                  </button>
-                )}
-              </div>
-            </form>
-
             <div className="admin-list">
               {loading ? (
                 <p className="card-text">Loading blog posts…</p>
               ) : (
-                blogs.map((b) => (
-                  <div className="admin-item" key={b.id}>
-                    <FallbackImage src={b.image} alt={b.title} title={b.title} category={b.category} type="blog" />
-                    <div className="admin-item-info">
-                      <div className="admin-item-title">{b.title}</div>
-                      <div className="admin-item-meta">{b.category} • {b.author} • {formatDate(b.createdAt)} {b.featured && '• Featured'}</div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => handleEditBlog(b)}>Edit</button>
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteBlog(b.id)}>Delete</button>
-                    </div>
+                <>
+                  <div className="admin-list-header">
+                    <h3>Blog posts</h3>
+                    <button type="button" className="btn btn-primary" onClick={openBlogAdd}>
+                      + Add blog post
+                    </button>
                   </div>
-                ))
+
+                  {blogFormState !== 'closed' && !editingBlogId && (
+                    <div className={blogFormClass}>
+                      {blogFormFields('blog-add-form')}
+                    </div>
+                  )}
+
+                  {blogs.map((b) => (
+                    <div key={b.id}>
+                      <div className="admin-item">
+                        <FallbackImage src={b.image} alt={b.title} title={b.title} category={b.category} type="blog" />
+                        <div className="admin-item-info">
+                          <div className="admin-item-title">{b.title}</div>
+                          <div className="admin-item-meta">{b.category} • {b.author} • {formatDate(b.createdAt)} {b.featured && '• Featured'}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => openBlogEdit(b)}>Edit</button>
+                          <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteBlog(b)}>Delete</button>
+                        </div>
+                      </div>
+                      {blogFormState !== 'closed' && editingBlogId === b.id && (
+                        <div className={blogFormClass}>
+                          {blogFormFields(`blog-edit-form-${b.id}`)}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </>
               )}
             </div>
           </div>
@@ -528,6 +626,20 @@ function AdminDashboardContent() {
           <StyleEditor />
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title={`Delete ${deleteTarget?.type === 'product' ? 'product' : 'blog post'}?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name ?? ''}"? This cannot be undone.`}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget?.type === 'product') {
+            confirmDeleteProduct();
+          } else if (deleteTarget?.type === 'blog') {
+            confirmDeleteBlog();
+          }
+        }}
+      />
     </section>
   );
 }
