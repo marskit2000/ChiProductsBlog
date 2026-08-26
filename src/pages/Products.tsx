@@ -30,7 +30,7 @@ export function Products() {
 
   return (
     <main>
-      <section className="products-hero">
+      <section className="page-hero">
         <div className="container">
           <h1 className="page-title">All products</h1>
           <p className="page-subtitle">

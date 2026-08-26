@@ -32,9 +32,11 @@ export function ProductCard({ product }: { product: Product }) {
           <Link to={`/products/${product.id}`}>{product.name}</Link>
         </h3>
         <p className="card-text">{product.tagline}</p>
-        <p className="card-text" style={{ marginTop: 'auto', fontSize: '0.75rem' }}>
-          {formatDate(product.createdAt)} • {product.origin}
-        </p>
+        <div className="card-footer">
+          <span>{formatDate(product.createdAt)}</span>
+          <span>•</span>
+          <span>{product.origin}</span>
+        </div>
       </div>
     </article>
   );

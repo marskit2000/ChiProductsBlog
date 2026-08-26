@@ -56,7 +56,8 @@ export function ProductDetail() {
               title={product.name}
               category={product.category}
               type="product"
-              className="card-image"
+              className="detail-image-main"
+              loading="eager"
             />
             {product.gallery.length > 0 && (
               <div className="product-gallery">
@@ -74,7 +75,6 @@ export function ProductDetail() {
                       title={product.name}
                       category={product.category}
                       type="product"
-                      className="card-image"
                     />
                   </button>
                 ))}
@@ -85,9 +85,9 @@ export function ProductDetail() {
             <div className="detail-meta">
               <span className="badge badge-primary">{product.category}</span>
               <span className="badge">{product.origin}</span>
-              <span className="badge badge-secondary">{product.price}</span>
             </div>
             <h1 className="detail-title">{product.name}</h1>
+            <p className="detail-price">{product.price}</p>
             <p className="hero-lead">{product.tagline}</p>
             <p>{product.description}</p>
             <div className="detail-tags">
@@ -97,10 +97,8 @@ export function ProductDetail() {
                 </span>
               ))}
             </div>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-              Added on {formatDate(product.createdAt)}
-            </p>
-            <div style={{ display: 'flex', gap: 'var(--space-md)', marginTop: 'var(--space-md)' }}>
+            <p className="detail-date">Added on {formatDate(product.createdAt)}</p>
+            <div className="detail-actions">
               <Link to="/products" className="btn btn-secondary">
                 ← Back to products
               </Link>

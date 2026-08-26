@@ -12,6 +12,21 @@ function formatDate(iso: string): string {
   });
 }
 
+function readingTimeMinutes(content: string): number {
+  const text = content.replace(/<[^>]*>/g, ' ').trim();
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+function initials(name: string): string {
+  return name
+    .split(' ')
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
 export function BlogPost() {
   const { id } = useParams<{ id: string }>();
   const { blogs, products, loading } = useData();
@@ -52,15 +67,26 @@ export function BlogPost() {
           <div className="card-meta">
             <span className="badge badge-secondary">{blog.category}</span>
             <span className="badge">{formatDate(blog.createdAt)}</span>
+            <span className="badge">{readingTimeMinutes(blog.content)} min read</span>
           </div>
           <h1 className="detail-title">{blog.title}</h1>
           <p className="hero-lead">{blog.excerpt}</p>
+          <div className="blog-post-meta">
+            <span className="avatar" aria-hidden="true">
+              {initials(blog.author)}
+            </span>
+            <span>
+              Written by <strong>{blog.author}</strong>
+            </span>
+          </div>
           <FallbackImage
             src={blog.image}
             alt={blog.title}
             title={blog.title}
             category={blog.category}
             type="blog"
+            className="blog-cover"
+            loading="eager"
           />
           <div
             className="blog-content"
@@ -73,19 +99,16 @@ export function BlogPost() {
               </span>
             ))}
           </div>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-            Written by {blog.author}
-          </p>
-          <Link to="/blog" className="btn btn-secondary" style={{ alignSelf: 'flex-start' }}>
+          <Link to="/blog" className="btn btn-secondary">
             ← Back to blog
           </Link>
         </article>
 
         {relatedProducts.length > 0 && (
-          <aside style={{ marginTop: 'var(--space-2xl)' }}>
-            <h2 className="section-header" style={{ marginBottom: 'var(--space-lg)' }}>
-              Products mentioned in this post
-            </h2>
+          <aside className="related-section">
+            <div className="section-header">
+              <h2>Products mentioned in this post</h2>
+            </div>
             <div className="grid">
               {relatedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />

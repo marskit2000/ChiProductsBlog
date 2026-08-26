@@ -75,7 +75,8 @@ export function Home() {
                 title={featured.name}
                 category={featured.category}
                 type="product"
-                className="card-image"
+                className="hero-image"
+                loading="eager"
               />
             </div>
           )}

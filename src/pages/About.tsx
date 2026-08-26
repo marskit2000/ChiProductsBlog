@@ -17,18 +17,18 @@ export function About() {
           The site is also a proving ground: the product and blog data is structured as typed JSON objects, so a real database can be swapped in later without touching the frontend.
         </p>
 
-        <div style={{ display: 'grid', gap: 'var(--space-md)', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginTop: 'var(--space-xl)' }}>
-          <div className="card" style={{ padding: 'var(--space-md)' }}>
-            <h3>🚀 Fast curation</h3>
+        <div className="about-grid">
+          <div className="card about-card">
+            <h3>Fast curation</h3>
             <p className="card-text">We focus on products that ship quickly and work out of the box.</p>
           </div>
-          <div className="card" style={{ padding: 'var(--space-md)' }}>
-            <h3>🎨 Clean design</h3>
+          <div className="card about-card">
+            <h3>Clean design</h3>
             <p className="card-text">A centralized design system makes the whole site easy to restyle.</p>
           </div>
-          <div className="card" style={{ padding: 'var(--space-md)' }}>
-            <h3>🔌 Future-ready</h3>
-            <p className="card-text">JSON data objects are ready to be backed by a real database.</p>
+          <div className="card about-card">
+            <h3>Future-ready</h3>
+            <p className="card-text">Structured data objects are ready to be backed by a real database.</p>
           </div>
         </div>
       </div>

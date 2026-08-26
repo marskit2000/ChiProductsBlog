@@ -31,9 +31,11 @@ export function BlogCard({ blog }: { blog: Blog }) {
           <Link to={`/blog/${blog.id}`}>{blog.title}</Link>
         </h3>
         <p className="card-text">{blog.excerpt}</p>
-        <p className="card-text" style={{ marginTop: 'auto', fontSize: '0.75rem' }}>
-          {formatDate(blog.createdAt)} • {blog.author}
-        </p>
+        <div className="card-footer">
+          <span>{formatDate(blog.createdAt)}</span>
+          <span>•</span>
+          <span>{blog.author}</span>
+        </div>
       </div>
     </article>
   );

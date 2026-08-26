@@ -8,6 +8,7 @@ type FallbackImageProps = {
   category: string;
   type: 'product' | 'blog';
   className?: string;
+  loading?: 'lazy' | 'eager';
 };
 
 export function FallbackImage({
@@ -17,6 +18,7 @@ export function FallbackImage({
   category,
   type,
   className,
+  loading = 'lazy',
 }: FallbackImageProps) {
   const fallback = useMemo(() => {
     return type === 'product'
@@ -24,5 +26,5 @@ export function FallbackImage({
       : getBlogImage(title, category);
   }, [title, category, type]);
 
-  return <img src={src || fallback} alt={alt} className={className} loading="lazy" />;
+  return <img src={src || fallback} alt={alt} className={className} loading={loading} />;
 }
