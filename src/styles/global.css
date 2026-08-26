@@ -17,9 +17,9 @@ body {
   color: var(--color-text);
   background: var(--color-bg);
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 30%),
-    radial-gradient(circle at 90% 10%, rgba(167, 139, 250, 0.08) 0%, transparent 30%),
-    radial-gradient(circle at 50% 100%, rgba(244, 114, 182, 0.05) 0%, transparent 35%);
+    radial-gradient(circle at 10% 20%, color-mix(in srgb, var(--color-primary) 8%, transparent) 0%, transparent 30%),
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--color-secondary) 8%, transparent) 0%, transparent 30%),
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--color-accent) 5%, transparent) 0%, transparent 35%);
   background-attachment: fixed;
 }
 
@@ -121,9 +121,9 @@ input, textarea, select, button {
   border: 1px solid rgba(255,255,255,0.08);
 }
 
-.badge-primary { background: rgba(34, 211, 238, 0.12); color: var(--color-primary); border-color: rgba(34,211,238,0.25); }
-.badge-secondary { background: rgba(167, 139, 250, 0.12); color: var(--color-secondary); border-color: rgba(167,139,250,0.25); }
-.badge-accent { background: rgba(244, 114, 182, 0.12); color: var(--color-accent); border-color: rgba(244,114,182,0.25); }
+.badge-primary { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 25%, transparent); }
+.badge-secondary { background: color-mix(in srgb, var(--color-secondary) 12%, transparent); color: var(--color-secondary); border-color: color-mix(in srgb, var(--color-secondary) 25%, transparent); }
+.badge-accent { background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 25%, transparent); }
 
 @media (max-width: 768px) {
   h1 { font-size: var(--text-3xl); }

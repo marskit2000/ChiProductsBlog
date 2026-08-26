@@ -5,6 +5,7 @@ import {
   createDefaultStyle,
   createAncientChineseStyle,
   ANCIENT_CHINESE_STYLE_VALUES,
+  LIGHT_STYLE_VALUES,
   readCurrentTokens,
   applyStyleValues,
   loadStyles,
@@ -18,6 +19,7 @@ import {
 const TEMPLATE_OPTIONS = [
   { id: 'current', label: 'Copy current style' },
   { id: 'blank', label: 'Blank (site defaults)' },
+  { id: 'light-mode', label: 'Light Mode' },
   { id: 'ancient-chinese', label: 'Ancient Chinese' },
 ] as const;
 
@@ -92,11 +94,17 @@ export function StyleEditor() {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     const defaultLabel =
-      template === 'ancient-chinese' ? 'Ancient Chinese' : `Style ${styles.length + 1}`;
+      template === 'ancient-chinese'
+        ? 'Ancient Chinese'
+        : template === 'light-mode'
+        ? 'Light Mode'
+        : `Style ${styles.length + 1}`;
     const name = newName.trim() || defaultLabel;
     const base =
       template === 'ancient-chinese'
         ? ANCIENT_CHINESE_STYLE_VALUES
+        : template === 'light-mode'
+        ? LIGHT_STYLE_VALUES
         : template === 'blank'
         ? readCurrentTokens()
         : activeStyle?.values ?? readCurrentTokens();

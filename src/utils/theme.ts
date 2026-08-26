@@ -110,6 +110,31 @@ export function createAncientChineseStyle(): StylePreset {
   return { id: newId(), name: 'Ancient Chinese', values: { ...ANCIENT_CHINESE_STYLE_VALUES } };
 }
 
+// A clean light mode: white surfaces, slate text, and modern blue/purple accents.
+export const LIGHT_STYLE_VALUES: Record<string, string> = {
+  '--color-bg': '#f8fafc',
+  '--color-surface': '#ffffff',
+  '--color-surface-2': '#f1f5f9',
+  '--color-surface-3': '#e2e8f0',
+  '--color-text': '#0f172a',
+  '--color-text-muted': '#64748b',
+  '--color-primary': '#2563eb',
+  '--color-primary-2': '#1d4ed8',
+  '--color-secondary': '#7c3aed',
+  '--color-secondary-2': '#6d28d9',
+  '--color-accent': '#db2777',
+  '--color-accent-2': '#be185d',
+  '--color-success': '#16a34a',
+  '--color-warning': '#d97706',
+  '--color-danger': '#dc2626',
+  '--radius-lg': '1rem',
+  '--radius-md': '0.75rem',
+};
+
+export function createLightStyle(): StylePreset {
+  return { id: newId(), name: 'Light Mode', values: { ...LIGHT_STYLE_VALUES } };
+}
+
 export function hasSeededAncientStyle(): boolean {
   return localStorage.getItem(ANCIENT_SEEDED_KEY) === '1';
 }
