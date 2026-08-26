@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
-import { loadAndApplyActiveStyle } from './utils/theme';
+import { loadAndApplyActiveStyle, applyStyleValues } from './utils/theme';
+import { fetchSiteTheme } from './api/settingsApi';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { BottomNav } from './components/BottomNav';
@@ -34,6 +35,9 @@ function Layout() {
 function App() {
   useEffect(() => {
     loadAndApplyActiveStyle();
+    fetchSiteTheme().then((theme) => {
+      if (theme) applyStyleValues(theme.values);
+    });
   }, []);
 
   return (

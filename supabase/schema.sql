@@ -89,3 +89,18 @@ A necklace that ionizes the air around your face. A toothbrush case that UV-sani
 
 These products are not about treating illness; they are about creating a cleaner, calmer personal bubble. In this post we test three of the most popular devices and report what actually works.', '', 'ProductsBlog Team', 'Health', array['health','wearables','clean-tech'], '2026-08-12T09:00:00Z')
 on conflict (id) do nothing;
+
+-- -----------------------------------------------------------------
+-- Site-wide settings (global theme, etc.)
+-- -----------------------------------------------------------------
+
+create table if not exists site_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table site_settings enable row level security;
+
+create policy "Public read site_settings" on site_settings for select using (true);
+create policy "Authenticated write site_settings" on site_settings for all to authenticated using (true) with check (true);

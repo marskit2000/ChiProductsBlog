@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { saveSiteTheme } from '../api/settingsApi';
 import {
   THEME_TOKENS,
   type StylePreset,
@@ -31,6 +32,20 @@ export function StyleEditor() {
   const [newName, setNewName] = useState('');
   const [template, setTemplate] = useState<TemplateId>('current');
   const [loaded, setLoaded] = useState(false);
+  const publishTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (publishTimeoutRef.current) clearTimeout(publishTimeoutRef.current);
+    };
+  }, []);
+
+  const publishTheme = (theme: StylePreset) => {
+    if (publishTimeoutRef.current) clearTimeout(publishTimeoutRef.current);
+    publishTimeoutRef.current = setTimeout(() => {
+      saveSiteTheme(theme).catch((err) => console.error('Failed to publish theme:', err));
+    }, 400);
+  };
 
   useEffect(() => {
     let current = loadStyles();
@@ -73,6 +88,7 @@ export function StyleEditor() {
     applyStyleValues(style.values);
     saveActiveStyleId(id);
     setActiveId(id);
+    saveSiteTheme(style).catch((err) => console.error('Failed to publish theme:', err));
   };
 
   const updateActiveValues = (values: Record<string, string>) => {
@@ -83,6 +99,7 @@ export function StyleEditor() {
     setStyles(updated);
     saveStyles(updated);
     applyStyleValues(values);
+    publishTheme({ ...activeStyle, values });
   };
 
   const handleChange = (name: string, value: string) => {
