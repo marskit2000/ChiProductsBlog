@@ -192,12 +192,8 @@
 }
 
 @media (max-width: 768px) {
-  .footer .container {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-lg);
-  }
-  .footer-brand {
-    grid-column: 1 / -1;
+  .footer {
+    display: none;
   }
 }
 
