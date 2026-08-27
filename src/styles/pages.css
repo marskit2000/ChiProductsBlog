@@ -599,6 +599,11 @@
 .admin-item-title { color: var(--color-text); font-weight: 600; }
 .admin-item-meta { font-size: var(--text-xs); color: var(--color-text-muted); }
 
+.admin-item-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
 .admin-form-roller {
   display: grid;
   grid-template-rows: 0fr;
@@ -691,4 +696,68 @@
 .centered-page h1 {
   font-size: var(--text-5xl);
   margin-bottom: var(--space-md);
+}
+
+/* Mobile admin improvements */
+@media (max-width: 640px) {
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--space-sm);
+  }
+
+  .admin-tab {
+    white-space: nowrap;
+  }
+
+  .admin-list-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .admin-list-header .btn {
+    width: 100%;
+  }
+
+  .admin-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-item img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .admin-item-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .admin-item-actions {
+    width: 100%;
+    margin-top: var(--space-sm);
+  }
+
+  .admin-item-actions .btn {
+    flex: 1;
+  }
+
+  .admin-form {
+    padding: var(--space-md);
+  }
+
+  .admin-form .form-group,
+  .admin-form input,
+  .admin-form textarea,
+  .admin-form select {
+    width: 100%;
+  }
+
+  .admin-empty .btn {
+    margin-top: var(--space-sm);
+    width: 100%;
+  }
 }

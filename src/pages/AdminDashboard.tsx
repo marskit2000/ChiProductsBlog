@@ -822,7 +822,7 @@ function AdminDashboardContent() {
                           <div className="admin-item-title">{p.name}</div>
                           <div className="admin-item-meta">{p.category} • {p.price} • {formatDate(p.createdAt)} {p.featured && '• Featured'}</div>
                         </div>
-                        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                        <div className="admin-item-actions">
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => openProductEdit(p)}>Edit</button>
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteProduct(p)}>Delete</button>
                         </div>
@@ -936,7 +936,7 @@ function AdminDashboardContent() {
                           <div className="admin-item-title">{b.title}</div>
                           <div className="admin-item-meta">{b.category} • {b.author} • {formatDate(b.createdAt)} {b.featured && '• Featured'}</div>
                         </div>
-                        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                        <div className="admin-item-actions">
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => openBlogEdit(b)}>Edit</button>
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteBlog(b)}>Delete</button>
                         </div>

@@ -558,13 +558,13 @@
 
 .admin-product-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: var(--space-sm);
   max-height: 220px;
   overflow-y: auto;
   padding: var(--space-sm);
   background: var(--color-surface-2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
   border-radius: var(--radius-md);
 }
 
@@ -581,7 +581,7 @@
 }
 
 .admin-product-option:hover {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
 .admin-product-option input {
