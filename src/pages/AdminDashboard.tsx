@@ -42,6 +42,7 @@ function formatDate(iso: string): string {
 
 export function AdminDashboard() {
   const { isAuthenticated, loading } = useAuth();
+  const devBypass = import.meta.env.DEV;
 
   if (loading) {
     return (
@@ -53,14 +54,14 @@ export function AdminDashboard() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !devBypass) {
     return <AdminLogin />;
   }
 
-  return <AdminDashboardContent />;
+  return <AdminDashboardContent devBypass={devBypass} />;
 }
 
-function AdminDashboardContent() {
+function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
   const { logout } = useAuth();
   const {
     products,
@@ -535,10 +536,19 @@ function AdminDashboardContent() {
             <h1 className="page-title">Admin dashboard</h1>
             <p className="page-subtitle">Add new products or blog posts and manage the existing collection.</p>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={logout}>
-            Log out
-          </button>
+          {!devBypass && (
+            <button type="button" className="btn btn-secondary" onClick={logout}>
+              Log out
+            </button>
+          )}
         </div>
+
+        {devBypass && (
+          <div className="dev-auth-banner" role="alert">
+            <strong>Dev mode:</strong> authentication is bypassed. Writes still require a real
+            Supabase session, so add/edit/delete may fail until you log in normally.
+          </div>
+        )}
 
         {error && (
           <p className="card-text" style={{ color: 'var(--color-danger)', marginTop: 'var(--space-md)' }}>
