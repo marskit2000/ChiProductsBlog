@@ -71,6 +71,15 @@ export function StyleEditor() {
       saveActiveStyleId(active);
     }
 
+    // Rename legacy "Style 1" default to "Dark Mode"
+    const renamed = current.map((s) =>
+      s.name === 'Style 1' ? { ...s, name: 'Dark Mode' } : s
+    );
+    if (renamed.some((s, i) => s.name !== current[i].name)) {
+      current = renamed;
+      saveStyles(current);
+    }
+
     if (!hasSeededLightStyle()) {
       const lightStyle = createLightStyle();
       current = [...current, lightStyle];
