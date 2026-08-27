@@ -4,8 +4,10 @@ import { useToast } from '../context/ToastContext';
 import {
   THEME_TOKENS,
   type StylePreset,
-  createDefaultStyle,
+  createDarkStyle,
+  createLightStyle,
   createAncientChineseStyle,
+  DARK_STYLE_VALUES,
   ANCIENT_CHINESE_STYLE_VALUES,
   LIGHT_STYLE_VALUES,
   readCurrentTokens,
@@ -14,15 +16,18 @@ import {
   saveStyles,
   loadActiveStyleId,
   saveActiveStyleId,
+  hasSeededLightStyle,
+  markLightStyleSeeded,
   hasSeededAncientStyle,
   markAncientStyleSeeded,
 } from '../utils/theme';
 
 const TEMPLATE_OPTIONS = [
   { id: 'current', label: 'Copy current style' },
-  { id: 'blank', label: 'Blank (site defaults)' },
+  { id: 'dark-mode', label: 'Dark Mode' },
   { id: 'light-mode', label: 'Light Mode' },
   { id: 'ancient-chinese', label: 'Ancient Chinese' },
+  { id: 'blank', label: 'Blank (site defaults)' },
 ] as const;
 
 type TemplateId = (typeof TEMPLATE_OPTIONS)[number]['id'];
@@ -59,11 +64,18 @@ export function StyleEditor() {
     let active = loadActiveStyleId();
 
     if (current.length === 0) {
-      const defaultStyle = createDefaultStyle('Style 1');
-      current = [defaultStyle];
-      active = defaultStyle.id;
+      const darkStyle = createDarkStyle('Dark Mode');
+      current = [darkStyle];
+      active = darkStyle.id;
       saveStyles(current);
       saveActiveStyleId(active);
+    }
+
+    if (!hasSeededLightStyle()) {
+      const lightStyle = createLightStyle();
+      current = [...current, lightStyle];
+      saveStyles(current);
+      markLightStyleSeeded();
     }
 
     if (!hasSeededAncientStyle()) {
@@ -123,17 +135,21 @@ export function StyleEditor() {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     const defaultLabel =
-      template === 'ancient-chinese'
-        ? 'Ancient Chinese'
+      template === 'dark-mode'
+        ? 'Dark Mode'
         : template === 'light-mode'
         ? 'Light Mode'
-        : `Style ${styles.length + 1}`;
+        : template === 'ancient-chinese'
+        ? 'Ancient Chinese'
+        : 'New style';
     const name = newName.trim() || defaultLabel;
     const base =
-      template === 'ancient-chinese'
-        ? ANCIENT_CHINESE_STYLE_VALUES
+      template === 'dark-mode'
+        ? DARK_STYLE_VALUES
         : template === 'light-mode'
         ? LIGHT_STYLE_VALUES
+        : template === 'ancient-chinese'
+        ? ANCIENT_CHINESE_STYLE_VALUES
         : template === 'blank'
         ? readCurrentTokens()
         : activeStyle?.values ?? readCurrentTokens();

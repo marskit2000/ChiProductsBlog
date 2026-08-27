@@ -1,5 +1,6 @@
 const STYLES_STORAGE_KEY = 'pb-style-presets';
 const ACTIVE_STYLE_KEY = 'pb-active-style';
+const LIGHT_SEEDED_KEY = 'pb-light-style-seeded';
 const ANCIENT_SEEDED_KEY = 'pb-ancient-style-seeded';
 
 export type TokenType = 'color' | 'text';
@@ -84,6 +85,31 @@ export function createDefaultStyle(name = 'Style 1'): StylePreset {
   return { id: newId(), name, values: readCurrentTokens() };
 }
 
+// The original dark site theme.
+export const DARK_STYLE_VALUES: Record<string, string> = {
+  '--color-bg': '#05070a',
+  '--color-surface': '#0f1218',
+  '--color-surface-2': '#161b24',
+  '--color-surface-3': '#1e2532',
+  '--color-text': '#e2e8f0',
+  '--color-text-muted': '#94a3b8',
+  '--color-primary': '#22d3ee',
+  '--color-primary-2': '#06b6d4',
+  '--color-secondary': '#a78bfa',
+  '--color-secondary-2': '#8b5cf6',
+  '--color-accent': '#f472b6',
+  '--color-accent-2': '#ec4899',
+  '--color-success': '#34d399',
+  '--color-warning': '#fbbf24',
+  '--color-danger': '#f87171',
+  '--radius-lg': '1rem',
+  '--radius-md': '0.75rem',
+};
+
+export function createDarkStyle(name = 'Dark Mode'): StylePreset {
+  return { id: newId(), name, values: { ...DARK_STYLE_VALUES } };
+}
+
 // A palette inspired by ancient Chinese imperial aesthetics: lacquered wood,
 // cinnabar red (朱红), imperial gold, jade green and rice-paper parchment.
 export const ANCIENT_CHINESE_STYLE_VALUES: Record<string, string> = {
@@ -133,6 +159,14 @@ export const LIGHT_STYLE_VALUES: Record<string, string> = {
 
 export function createLightStyle(): StylePreset {
   return { id: newId(), name: 'Light Mode', values: { ...LIGHT_STYLE_VALUES } };
+}
+
+export function hasSeededLightStyle(): boolean {
+  return localStorage.getItem(LIGHT_SEEDED_KEY) === '1';
+}
+
+export function markLightStyleSeeded(): void {
+  localStorage.setItem(LIGHT_SEEDED_KEY, '1');
 }
 
 export function hasSeededAncientStyle(): boolean {
