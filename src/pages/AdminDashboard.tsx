@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { FallbackImage } from '../components/FallbackImage';
@@ -75,6 +75,14 @@ function AdminDashboardContent() {
     deleteBlog,
   } = useData();
   const [tab, setTab] = useState<Tab>('product');
+
+  const [productQuery, setProductQuery] = useState('');
+  const [productCategory, setProductCategory] = useState('');
+  const [productFeatured, setProductFeatured] = useState(false);
+
+  const [blogQuery, setBlogQuery] = useState('');
+  const [blogCategory, setBlogCategory] = useState('');
+  const [blogFeatured, setBlogFeatured] = useState(false);
 
   const [productSaving, setProductSaving] = useState(false);
   const [productError, setProductError] = useState<string | null>(null);
@@ -285,6 +293,34 @@ function AdminDashboardContent() {
   };
 
   const selectedBlogProducts = products.filter((p) => blogForm.productIds.includes(p.id));
+
+  const filteredProducts = useMemo(() => {
+    const q = productQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      const matchesCategory = !productCategory || p.category === productCategory;
+      const matchesFeatured = !productFeatured || p.featured;
+      const matchesQuery =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.tagline.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesCategory && matchesFeatured && matchesQuery;
+    });
+  }, [products, productQuery, productCategory, productFeatured]);
+
+  const filteredBlogs = useMemo(() => {
+    const q = blogQuery.trim().toLowerCase();
+    return blogs.filter((b) => {
+      const matchesCategory = !blogCategory || b.category === blogCategory;
+      const matchesFeatured = !blogFeatured || b.featured;
+      const matchesQuery =
+        !q ||
+        b.title.toLowerCase().includes(q) ||
+        b.excerpt.toLowerCase().includes(q) ||
+        b.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesCategory && matchesFeatured && matchesQuery;
+    });
+  }, [blogs, blogQuery, blogCategory, blogFeatured]);
 
   const productFormClass = `admin-form-roller ${
     productFormState === 'open' ? 'open' : productFormState === 'closing' ? 'closing' : ''
@@ -542,10 +578,55 @@ function AdminDashboardContent() {
               ) : (
                 <>
                   <div className="admin-list-header">
-                    <h3>Products</h3>
+                    <h3>
+                      Products <span className="admin-count">({filteredProducts.length})</span>
+                    </h3>
                     <button type="button" className="btn btn-primary" onClick={openProductAdd}>
                       + Add product
                     </button>
+                  </div>
+
+                  <div className="admin-filters">
+                    <input
+                      type="search"
+                      className="search-bar"
+                      placeholder="Search products by name, tagline or tag..."
+                      value={productQuery}
+                      onChange={(e) => setProductQuery(e.target.value)}
+                    />
+                    <select
+                      className="filter-select"
+                      value={productCategory}
+                      onChange={(e) => setProductCategory(e.target.value)}
+                    >
+                      <option value="">All categories</option>
+                      {PRODUCT_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="admin-filter-toggle">
+                      <input
+                        type="checkbox"
+                        checked={productFeatured}
+                        onChange={(e) => setProductFeatured(e.target.checked)}
+                      />
+                      Featured only
+                    </label>
+                    {(productQuery || productCategory || productFeatured) && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          setProductQuery('');
+                          setProductCategory('');
+                          setProductFeatured(false);
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
                   </div>
 
                   {productFormState !== 'closed' && !editingProductId && (
@@ -554,7 +635,25 @@ function AdminDashboardContent() {
                     </div>
                   )}
 
-                  {products.map((p) => (
+                  {filteredProducts.length === 0 ? (
+                    <div className="admin-empty">
+                      <p>No products match your filters.</p>
+                      {(productQuery || productCategory || productFeatured) && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setProductQuery('');
+                            setProductCategory('');
+                            setProductFeatured(false);
+                          }}
+                        >
+                          Clear filters
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    filteredProducts.map((p) => (
                     <div key={p.id}>
                       <div className="admin-item">
                         <FallbackImage src={p.image} alt={p.name} title={p.name} category={p.category} type="product" />
@@ -573,7 +672,7 @@ function AdminDashboardContent() {
                         </div>
                       )}
                     </div>
-                  ))}
+                  )))}
                 </>
               )}
             </div>
@@ -586,10 +685,55 @@ function AdminDashboardContent() {
               ) : (
                 <>
                   <div className="admin-list-header">
-                    <h3>Blog posts</h3>
+                    <h3>
+                      Blog posts <span className="admin-count">({filteredBlogs.length})</span>
+                    </h3>
                     <button type="button" className="btn btn-primary" onClick={openBlogAdd}>
                       + Add blog post
                     </button>
+                  </div>
+
+                  <div className="admin-filters">
+                    <input
+                      type="search"
+                      className="search-bar"
+                      placeholder="Search posts by title, excerpt or tag..."
+                      value={blogQuery}
+                      onChange={(e) => setBlogQuery(e.target.value)}
+                    />
+                    <select
+                      className="filter-select"
+                      value={blogCategory}
+                      onChange={(e) => setBlogCategory(e.target.value)}
+                    >
+                      <option value="">All categories</option>
+                      {BLOG_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="admin-filter-toggle">
+                      <input
+                        type="checkbox"
+                        checked={blogFeatured}
+                        onChange={(e) => setBlogFeatured(e.target.checked)}
+                      />
+                      Featured only
+                    </label>
+                    {(blogQuery || blogCategory || blogFeatured) && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          setBlogQuery('');
+                          setBlogCategory('');
+                          setBlogFeatured(false);
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
                   </div>
 
                   {blogFormState !== 'closed' && !editingBlogId && (
@@ -598,7 +742,25 @@ function AdminDashboardContent() {
                     </div>
                   )}
 
-                  {blogs.map((b) => (
+                  {filteredBlogs.length === 0 ? (
+                    <div className="admin-empty">
+                      <p>No blog posts match your filters.</p>
+                      {(blogQuery || blogCategory || blogFeatured) && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setBlogQuery('');
+                            setBlogCategory('');
+                            setBlogFeatured(false);
+                          }}
+                        >
+                          Clear filters
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    filteredBlogs.map((b) => (
                     <div key={b.id}>
                       <div className="admin-item">
                         <FallbackImage src={b.image} alt={b.title} title={b.title} category={b.category} type="blog" />
@@ -617,7 +779,7 @@ function AdminDashboardContent() {
                         </div>
                       )}
                     </div>
-                  ))}
+                  )))}
                 </>
               )}
             </div>
