@@ -10,7 +10,7 @@ import { RichEditor } from '../components/RichEditor';
 import { ConfirmModal } from '../components/ConfirmModal';
 import type { Product, Blog } from '../types';
 
-type Tab = 'product' | 'blog' | 'style';
+type Tab = 'overview' | 'product' | 'blog' | 'style';
 type FormState = 'closed' | 'open' | 'closing';
 type DeleteTarget = { type: 'product' | 'blog'; id: string; name: string } | null;
 
@@ -75,7 +75,7 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     deleteProduct,
     deleteBlog,
   } = useData();
-  const [tab, setTab] = useState<Tab>('product');
+  const [tab, setTab] = useState<Tab>('overview');
 
   const [productQuery, setProductQuery] = useState('');
   const [productCategory, setProductCategory] = useState('');
@@ -323,6 +323,35 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     });
   }, [blogs, blogQuery, blogCategory, blogFeatured]);
 
+  const stats = useMemo(() => {
+    const featuredProducts = products.filter((p) => p.featured).length;
+    const featuredBlogs = blogs.filter((b) => b.featured).length;
+    const categoryCounts = PRODUCT_CATEGORIES.map((c) => ({
+      category: c,
+      count: products.filter((p) => p.category === c).length,
+    })).filter((c) => c.count > 0);
+    const blogCategoryCounts = BLOG_CATEGORIES.map((c) => ({
+      category: c,
+      count: blogs.filter((b) => b.category === c).length,
+    })).filter((c) => c.count > 0);
+    const lastProduct = [...products].sort(
+      (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
+    )[0];
+    const lastBlog = [...blogs].sort(
+      (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
+    )[0];
+    return {
+      products: products.length,
+      blogs: blogs.length,
+      featuredProducts,
+      featuredBlogs,
+      categoryCounts,
+      blogCategoryCounts,
+      lastProduct,
+      lastBlog,
+    };
+  }, [products, blogs]);
+
   const productFormClass = `admin-form-roller ${
     productFormState === 'open' ? 'open' : productFormState === 'closing' ? 'closing' : ''
   }`;
@@ -559,6 +588,13 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
         <div className="admin-tabs">
           <button
             type="button"
+            className={`admin-tab ${tab === 'overview' ? 'active' : ''}`}
+            onClick={() => setTab('overview')}
+          >
+            Overview
+          </button>
+          <button
+            type="button"
             className={`admin-tab ${tab === 'product' ? 'active' : ''}`}
             onClick={() => setTab('product')}
           >
@@ -580,7 +616,113 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
           </button>
         </div>
 
-        {tab === 'product' ? (
+        {tab === 'overview' ? (
+          <div className="admin-panel">
+            {loading ? (
+              <p className="card-text">Loading dashboard…</p>
+            ) : (
+              <>
+                <div className="overview-grid">
+                  <div className="overview-card">
+                    <span className="overview-value">{stats.products}</span>
+                    <span className="overview-label">Products</span>
+                    <span className="overview-meta">{stats.featuredProducts} featured</span>
+                  </div>
+                  <div className="overview-card">
+                    <span className="overview-value">{stats.blogs}</span>
+                    <span className="overview-label">Blog posts</span>
+                    <span className="overview-meta">{stats.featuredBlogs} featured</span>
+                  </div>
+                  <div className="overview-card">
+                    <span className="overview-value">{stats.featuredProducts + stats.featuredBlogs}</span>
+                    <span className="overview-label">Featured items</span>
+                    <span className="overview-meta">on homepage</span>
+                  </div>
+                </div>
+
+                <div className="overview-sections">
+                  <div className="overview-section">
+                    <h3>Quick actions</h3>
+                    <div className="overview-actions">
+                      <button type="button" className="btn btn-primary" onClick={() => { setTab('product'); openProductAdd(); }}>
+                        + Add product
+                      </button>
+                      <button type="button" className="btn btn-primary" onClick={() => { setTab('blog'); openBlogAdd(); }}>
+                        + Add blog post
+                      </button>
+                      <button type="button" className="btn btn-secondary" onClick={() => setTab('style')}>
+                        Edit theme
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="overview-section">
+                    <h3>Latest additions</h3>
+                    <div className="overview-latest">
+                      {stats.lastProduct && (
+                        <div className="overview-latest-item">
+                          <FallbackImage src={stats.lastProduct.image} alt={stats.lastProduct.name} title={stats.lastProduct.name} category={stats.lastProduct.category} type="product" />
+                          <div>
+                            <div className="overview-latest-title">{stats.lastProduct.name}</div>
+                            <div className="overview-latest-meta">Product • {formatDate(stats.lastProduct.createdAt)}</div>
+                          </div>
+                        </div>
+                      )}
+                      {stats.lastBlog && (
+                        <div className="overview-latest-item">
+                          <FallbackImage src={stats.lastBlog.image} alt={stats.lastBlog.title} title={stats.lastBlog.title} category={stats.lastBlog.category} type="blog" />
+                          <div>
+                            <div className="overview-latest-title">{stats.lastBlog.title}</div>
+                            <div className="overview-latest-meta">Blog post • {formatDate(stats.lastBlog.createdAt)}</div>
+                          </div>
+                        </div>
+                      )}
+                      {!stats.lastProduct && !stats.lastBlog && (
+                        <p className="card-text">No products or blog posts yet.</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="overview-section">
+                    <h3>Categories</h3>
+                    <div className="overview-categories">
+                      <div>
+                        <h4>Products</h4>
+                        {stats.categoryCounts.length === 0 ? (
+                          <p className="card-text">No products yet.</p>
+                        ) : (
+                          <ul>
+                            {stats.categoryCounts.map((c) => (
+                              <li key={c.category}>
+                                <span>{c.category}</span>
+                                <span className="overview-category-count">{c.count}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <div>
+                        <h4>Blog posts</h4>
+                        {stats.blogCategoryCounts.length === 0 ? (
+                          <p className="card-text">No blog posts yet.</p>
+                        ) : (
+                          <ul>
+                            {stats.blogCategoryCounts.map((c) => (
+                              <li key={c.category}>
+                                <span>{c.category}</span>
+                                <span className="overview-category-count">{c.count}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        ) : tab === 'product' ? (
           <div className="admin-panel">
             <div className="admin-list">
               {loading ? (
