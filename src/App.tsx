@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { loadAndApplyActiveStyle, applyStyleValues } from './utils/theme';
 import { fetchSiteTheme } from './api/settingsApi';
 import { Header } from './components/Header';
@@ -41,9 +42,10 @@ function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <DataProvider>
-        <BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <DataProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<Home />} />
@@ -59,6 +61,7 @@ function App() {
         </BrowserRouter>
       </DataProvider>
     </AuthProvider>
+  </ToastProvider>
   );
 }
 

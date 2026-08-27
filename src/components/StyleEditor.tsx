@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { saveSiteTheme } from '../api/settingsApi';
+import { useToast } from '../context/ToastContext';
 import {
   THEME_TOKENS,
   type StylePreset,
@@ -27,6 +28,7 @@ const TEMPLATE_OPTIONS = [
 type TemplateId = (typeof TEMPLATE_OPTIONS)[number]['id'];
 
 export function StyleEditor() {
+  const { showToast } = useToast();
   const [styles, setStyles] = useState<StylePreset[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
@@ -43,7 +45,12 @@ export function StyleEditor() {
   const publishTheme = (theme: StylePreset) => {
     if (publishTimeoutRef.current) clearTimeout(publishTimeoutRef.current);
     publishTimeoutRef.current = setTimeout(() => {
-      saveSiteTheme(theme).catch((err) => console.error('Failed to publish theme:', err));
+      saveSiteTheme(theme)
+        .then(() => showToast(`Theme "${theme.name}" published`))
+        .catch((err) => {
+          console.error('Failed to publish theme:', err);
+          showToast('Failed to publish theme', 'error');
+        });
     }, 400);
   };
 
@@ -88,7 +95,12 @@ export function StyleEditor() {
     applyStyleValues(style.values);
     saveActiveStyleId(id);
     setActiveId(id);
-    saveSiteTheme(style).catch((err) => console.error('Failed to publish theme:', err));
+    saveSiteTheme(style)
+      .then(() => showToast(`Switched to "${style.name}"`))
+      .catch((err) => {
+        console.error('Failed to publish theme:', err);
+        showToast('Failed to publish theme', 'error');
+      });
   };
 
   const updateActiveValues = (values: Record<string, string>) => {

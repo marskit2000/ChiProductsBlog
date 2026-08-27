@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { FallbackImage } from '../components/FallbackImage';
 import { StyleEditor } from '../components/StyleEditor';
 import { AdminLogin } from '../components/AdminLogin';
@@ -63,6 +64,7 @@ export function AdminDashboard() {
 
 function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
   const { logout } = useAuth();
+  const { showToast } = useToast();
   const {
     products,
     blogs,
@@ -182,13 +184,16 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     try {
       if (editingProductId) {
         await updateProduct(editingProductId, product);
+        showToast('Product updated successfully');
       } else {
         await addProduct(product);
+        showToast('Product added successfully');
       }
       closeProductForm();
     } catch (err) {
       console.error(err);
       setProductError('Could not save the product. Please try again.');
+      showToast('Could not save the product', 'error');
     } finally {
       setProductSaving(false);
     }
@@ -203,9 +208,11 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     try {
       await deleteProduct(deleteTarget.id);
       setDeleteTarget(null);
+      showToast('Product deleted successfully');
     } catch (err) {
       console.error(err);
       setProductError('Could not delete the product. Please try again.');
+      showToast('Could not delete the product', 'error');
     }
   };
 
@@ -266,13 +273,16 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     try {
       if (editingBlogId) {
         await updateBlog(editingBlogId, blog);
+        showToast('Blog post updated successfully');
       } else {
         await addBlog(blog);
+        showToast('Blog post added successfully');
       }
       closeBlogForm();
     } catch (err) {
       console.error(err);
       setBlogError('Could not save the blog post. Please try again.');
+      showToast('Could not save the blog post', 'error');
     } finally {
       setBlogSaving(false);
     }
@@ -287,9 +297,11 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
     try {
       await deleteBlog(deleteTarget.id);
       setDeleteTarget(null);
+      showToast('Blog post deleted successfully');
     } catch (err) {
       console.error(err);
       setBlogError('Could not delete the blog post. Please try again.');
+      showToast('Could not delete the blog post', 'error');
     }
   };
 
