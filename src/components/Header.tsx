@@ -27,17 +27,6 @@ export function Header() {
                 </NavLink>
               </li>
             ))}
-            {import.meta.env.DEV && (
-              <li>
-                <NavLink
-                  to="/admin"
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  style={{ color: 'var(--color-warning)' }}
-                >
-                  Dev Admin
-                </NavLink>
-              </li>
-            )}
           </ul>
         </nav>
       </div>

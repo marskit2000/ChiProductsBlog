@@ -475,16 +475,6 @@
   color: var(--color-text-muted);
 }
 
-.dev-auth-banner {
-  margin-top: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  background: color-mix(in srgb, var(--color-warning) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--color-warning);
-  font-size: var(--text-sm);
-}
-
 .admin-tabs {
   display: flex;
   gap: var(--space-sm);

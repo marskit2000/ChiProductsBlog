@@ -43,7 +43,6 @@ function formatDate(iso: string): string {
 
 export function AdminDashboard() {
   const { isAuthenticated, loading } = useAuth();
-  const devBypass = import.meta.env.DEV;
 
   if (loading) {
     return (
@@ -55,19 +54,16 @@ export function AdminDashboard() {
     );
   }
 
-  if (!isAuthenticated && !devBypass) {
+  if (!isAuthenticated) {
     return <AdminLogin />;
   }
 
-  return <AdminDashboardContent devBypass={devBypass} />;
+  return <AdminDashboardContent />;
 }
 
-function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
+function AdminDashboardContent() {
   const { logout } = useAuth();
   const { showToast } = useToast();
-  const authHint = devBypass
-    ? ' You are using the dev bypass. Log in normally to save changes.'
-    : '';
   const {
     products,
     blogs,
@@ -195,8 +191,8 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
       closeProductForm();
     } catch (err) {
       console.error(err);
-      setProductError(`Could not save the product.${authHint}`);
-      showToast(devBypass ? 'Log in normally to save changes' : 'Could not save the product', 'error');
+      setProductError('Could not save the product. Please try again.');
+      showToast('Could not save the product', 'error');
     } finally {
       setProductSaving(false);
     }
@@ -214,8 +210,8 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
       showToast('Product deleted successfully');
     } catch (err) {
       console.error(err);
-      setProductError(`Could not delete the product.${authHint}`);
-      showToast(devBypass ? 'Log in normally to delete items' : 'Could not delete the product', 'error');
+      setProductError('Could not delete the product. Please try again.');
+      showToast('Could not delete the product', 'error');
     }
   };
 
@@ -284,8 +280,8 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
       closeBlogForm();
     } catch (err) {
       console.error(err);
-      setBlogError(`Could not save the blog post.${authHint}`);
-      showToast(devBypass ? 'Log in normally to save changes' : 'Could not save the blog post', 'error');
+      setBlogError('Could not save the blog post. Please try again.');
+      showToast('Could not save the blog post', 'error');
     } finally {
       setBlogSaving(false);
     }
@@ -303,8 +299,8 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
       showToast('Blog post deleted successfully');
     } catch (err) {
       console.error(err);
-      setBlogError(`Could not delete the blog post.${authHint}`);
-      showToast(devBypass ? 'Log in normally to delete items' : 'Could not delete the blog post', 'error');
+      setBlogError('Could not delete the blog post. Please try again.');
+      showToast('Could not delete the blog post', 'error');
     }
   };
 
@@ -580,19 +576,10 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
             <h1 className="page-title">Admin dashboard</h1>
             <p className="page-subtitle">Add new products or blog posts and manage the existing collection.</p>
           </div>
-          {!devBypass && (
-            <button type="button" className="btn btn-secondary" onClick={logout}>
-              Log out
-            </button>
-          )}
+          <button type="button" className="btn btn-secondary" onClick={logout}>
+            Log out
+          </button>
         </div>
-
-        {devBypass && (
-          <div className="dev-auth-banner" role="alert">
-            <strong>Dev mode:</strong> authentication is bypassed. Writes still require a real
-            Supabase session, so add/edit/delete may fail until you log in normally.
-          </div>
-        )}
 
         {error && (
           <p className="card-text" style={{ color: 'var(--color-danger)', marginTop: 'var(--space-md)' }}>
