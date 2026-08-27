@@ -787,7 +787,14 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
                     </div>
                   )}
 
-                  {filteredProducts.length === 0 ? (
+                  {products.length === 0 ? (
+                    <div className="admin-empty">
+                      <p>No products yet.</p>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={openProductAdd}>
+                        + Add your first product
+                      </button>
+                    </div>
+                  ) : filteredProducts.length === 0 ? (
                     <div className="admin-empty">
                       <p>No products match your filters.</p>
                       {(productQuery || productCategory || productFeatured) && (
@@ -894,7 +901,14 @@ function AdminDashboardContent({ devBypass }: { devBypass: boolean }) {
                     </div>
                   )}
 
-                  {filteredBlogs.length === 0 ? (
+                  {blogs.length === 0 ? (
+                    <div className="admin-empty">
+                      <p>No blog posts yet.</p>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={openBlogAdd}>
+                        + Add your first blog post
+                      </button>
+                    </div>
+                  ) : filteredBlogs.length === 0 ? (
                     <div className="admin-empty">
                       <p>No blog posts match your filters.</p>
                       {(blogQuery || blogCategory || blogFeatured) && (

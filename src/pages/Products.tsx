@@ -83,6 +83,18 @@ export function Products() {
             <div className="empty">
               <h3>No products found</h3>
               <p>Try a different search or category.</p>
+              {(query || category) && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setQuery('');
+                    setCategory('');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </div>

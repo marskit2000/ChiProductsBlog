@@ -87,13 +87,20 @@ export function Home() {
         <div className="container">
           <div className="section-header">
             <h2>New arrivals</h2>
-            <Link to="/products">View all products →</Link>
+            {products.length > 0 && <Link to="/products">View all products →</Link>}
           </div>
-          <div className="grid">
-            {newProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {newProducts.length === 0 ? (
+            <div className="empty">
+              <h3>No products yet</h3>
+              <p>Check back soon for the latest finds.</p>
+            </div>
+          ) : (
+            <div className="grid">
+              {newProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -101,13 +108,20 @@ export function Home() {
         <div className="container">
           <div className="section-header">
             <h2>Fresh from the blog</h2>
-            <Link to="/blog">Read all posts →</Link>
+            {blogs.length > 0 && <Link to="/blog">Read all posts →</Link>}
           </div>
-          <div className="blog-grid">
-            {latestBlogs.map((blog) => (
-              <BlogCard key={blog.id} blog={blog} />
-            ))}
-          </div>
+          {latestBlogs.length === 0 ? (
+            <div className="empty">
+              <h3>No blog posts yet</h3>
+              <p>Stories and deep dives are on the way.</p>
+            </div>
+          ) : (
+            <div className="blog-grid">
+              {latestBlogs.map((blog) => (
+                <BlogCard key={blog.id} blog={blog} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>

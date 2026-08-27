@@ -83,6 +83,18 @@ export function Blog() {
             <div className="empty">
               <h3>No posts found</h3>
               <p>Try a different search or topic.</p>
+              {(query || category) && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setQuery('');
+                    setCategory('');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </div>
