@@ -11,22 +11,27 @@ type Shop = {
   color: string;
   accent: string;
   x: number;
+  z: number;
 };
 
 type Direction = 'up' | 'down' | 'left' | 'right';
 
 const SHOPS: Shop[] = [
-  { id: 'gadgets', name: 'Gadget Garage', category: 'Gadgets', description: 'Clever electronics, playful inventions, and useful tech discoveries.', color: '#f97316', accent: '#fed7aa', x: -25 },
-  { id: 'smart', name: 'Smart Corner', category: 'Smart Living', description: 'Connected ideas and practical upgrades for a smarter everyday life.', color: '#0891b2', accent: '#a5f3fc', x: -15 },
-  { id: 'kitchen', name: 'Happy Kitchen', category: 'Kitchen', description: 'Unexpected tools and cheerful helpers for cooks and food lovers.', color: '#e11d48', accent: '#fecdd3', x: -5 },
-  { id: 'lifestyle', name: 'Daily Joy', category: 'Lifestyle', description: 'Colorful products designed to make daily routines more enjoyable.', color: '#7c3aed', accent: '#ddd6fe', x: 5 },
-  { id: 'office', name: 'Bright Desk', category: 'Office', description: 'Desk accessories, productivity tools, and playful workday upgrades.', color: '#2563eb', accent: '#bfdbfe', x: 15 },
-  { id: 'wearables', name: 'Wear & Go', category: 'Wearables', description: 'Portable technology and expressive accessories made for life in motion.', color: '#16a34a', accent: '#bbf7d0', x: 25 },
+  { id: 'gadgets', name: 'Gadget Garage', category: 'Gadgets', description: 'Clever electronics, playful inventions, and useful tech discoveries.', color: '#f97316', accent: '#fed7aa', x: -25, z: -8 },
+  { id: 'smart', name: 'Smart Corner', category: 'Smart Living', description: 'Connected ideas and practical upgrades for a smarter everyday life.', color: '#0891b2', accent: '#a5f3fc', x: -15, z: -8 },
+  { id: 'kitchen', name: 'Happy Kitchen', category: 'Kitchen', description: 'Unexpected tools and cheerful helpers for cooks and food lovers.', color: '#e11d48', accent: '#fecdd3', x: -5, z: -8 },
+  { id: 'lifestyle', name: 'Daily Joy', category: 'Lifestyle', description: 'Colorful products designed to make daily routines more enjoyable.', color: '#7c3aed', accent: '#ddd6fe', x: 5, z: -8 },
+  { id: 'office', name: 'Bright Desk', category: 'Office', description: 'Desk accessories, productivity tools, and playful workday upgrades.', color: '#2563eb', accent: '#bfdbfe', x: 15, z: -8 },
+  { id: 'wearables', name: 'Wear & Go', category: 'Wearables', description: 'Portable technology and expressive accessories made for life in motion.', color: '#16a34a', accent: '#bbf7d0', x: 25, z: -8 },
+  { id: 'toys', name: 'Toy Box', category: 'Toys', description: 'A future home for playful products, collectibles, and creative surprises.', color: '#ea580c', accent: '#ffedd5', x: -18, z: 19 },
+  { id: 'eco', name: 'Green Goods', category: 'Eco', description: 'A future showcase for reusable, sustainable, and planet-friendly finds.', color: '#15803d', accent: '#dcfce7', x: -6, z: 19 },
+  { id: 'trends', name: 'Trend Stop', category: 'Trends', description: 'A future destination for popular discoveries and emerging product ideas.', color: '#c026d3', accent: '#fae8ff', x: 6, z: 19 },
+  { id: 'market', name: 'Mini Market', category: 'Coming Soon', description: 'A flexible new shop waiting for its final category and collection.', color: '#ca8a04', accent: '#fef9c3', x: 18, z: 19 },
 ];
 
 function Building({ shop, nearby }: { shop: Shop; nearby: boolean }) {
   return (
-    <group position={[shop.x, 0, -8]}>
+    <group position={[shop.x, 0, shop.z]}>
       <mesh position={[0, 2.7, 0]} castShadow receiveShadow>
         <boxGeometry args={[8, 5.4, 5]} />
         <meshStandardMaterial color={shop.color} roughness={0.8} />
@@ -60,11 +65,28 @@ function Building({ shop, nearby }: { shop: Shop; nearby: boolean }) {
 }
 
 function StreetDetails() {
-  const roadMarkings = useMemo(() => Array.from({ length: 13 }, (_, i) => -30 + i * 5), []);
+  const horizontalMarkings = useMemo(() => Array.from({ length: 13 }, (_, i) => -30 + i * 5), []);
+  const verticalMarkings = useMemo(() => Array.from({ length: 5 }, (_, i) => 6 + i * 5), []);
   return (
     <>
+      <mesh position={[0, -0.24, 14]} receiveShadow>
+        <boxGeometry args={[76, 0.2, 42]} />
+        <meshStandardMaterial color="#65a30d" roughness={1} />
+      </mesh>
       <mesh position={[0, -0.12, 0]} receiveShadow>
         <boxGeometry args={[70, 0.2, 10]} />
+        <meshStandardMaterial color="#334155" roughness={1} />
+      </mesh>
+      <mesh position={[0, -0.12, 28]} receiveShadow>
+        <boxGeometry args={[70, 0.2, 10]} />
+        <meshStandardMaterial color="#334155" roughness={1} />
+      </mesh>
+      <mesh position={[-30, -0.11, 14]} receiveShadow>
+        <boxGeometry args={[10, 0.22, 28]} />
+        <meshStandardMaterial color="#334155" roughness={1} />
+      </mesh>
+      <mesh position={[30, -0.11, 14]} receiveShadow>
+        <boxGeometry args={[10, 0.22, 28]} />
         <meshStandardMaterial color="#334155" roughness={1} />
       </mesh>
       <mesh position={[0, 0, -5.5]} receiveShadow>
@@ -72,14 +94,56 @@ function StreetDetails() {
         <meshStandardMaterial color="#cbd5e1" />
       </mesh>
       <mesh position={[0, 0, 5.5]} receiveShadow>
+        <boxGeometry args={[50, 0.22, 1]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      <mesh position={[0, 0, 22.5]} receiveShadow>
+        <boxGeometry args={[50, 0.22, 1]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      <mesh position={[0, 0, 33.5]} receiveShadow>
         <boxGeometry args={[70, 0.22, 1]} />
         <meshStandardMaterial color="#cbd5e1" />
       </mesh>
-      {roadMarkings.map((x) => (
-        <mesh key={x} position={[x, 0.015, 0]}>
-          <boxGeometry args={[2.4, 0.03, 0.2]} />
-          <meshBasicMaterial color="#f8fafc" />
-        </mesh>
+      <mesh position={[-35.5, 0, 14]} receiveShadow>
+        <boxGeometry args={[1, 0.22, 28]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      <mesh position={[35.5, 0, 14]} receiveShadow>
+        <boxGeometry args={[1, 0.22, 28]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      <mesh position={[-24.5, 0, 14]} receiveShadow>
+        <boxGeometry args={[1, 0.22, 17]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      <mesh position={[24.5, 0, 14]} receiveShadow>
+        <boxGeometry args={[1, 0.22, 17]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      {horizontalMarkings.map((x) => (
+        <group key={x}>
+          <mesh position={[x, 0.015, 0]}>
+            <boxGeometry args={[2.4, 0.03, 0.2]} />
+            <meshBasicMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[x, 0.015, 28]}>
+            <boxGeometry args={[2.4, 0.03, 0.2]} />
+            <meshBasicMaterial color="#f8fafc" />
+          </mesh>
+        </group>
+      ))}
+      {verticalMarkings.map((z) => (
+        <group key={z}>
+          <mesh position={[-30, 0.015, z]}>
+            <boxGeometry args={[0.2, 0.03, 2.4]} />
+            <meshBasicMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[30, 0.015, z]}>
+            <boxGeometry args={[0.2, 0.03, 2.4]} />
+            <meshBasicMaterial color="#f8fafc" />
+          </mesh>
+        </group>
       ))}
     </>
   );
@@ -100,9 +164,15 @@ function Character({ keys, paused, onPosition }: { keys: React.RefObject<Set<str
       if (keys.current.has('d') || keys.current.has('arrowright')) movement.x += 1;
     }
     if (movement.lengthSq() > 0) {
-      movement.normalize().multiplyScalar(5.5 * delta);
-      position.current.x = THREE.MathUtils.clamp(position.current.x + movement.x, -32, 32);
-      position.current.z = THREE.MathUtils.clamp(position.current.z + movement.z, -4.3, 4.3);
+      movement.normalize().multiplyScalar(8.25 * delta);
+      const nextX = THREE.MathUtils.clamp(position.current.x + movement.x, -34.3, 34.3);
+      const nextZ = THREE.MathUtils.clamp(position.current.z + movement.z, -4.3, 32.3);
+      const onHorizontalRoad = nextZ <= 4.3 || nextZ >= 23.7;
+      const onVerticalRoad = Math.abs(nextX) >= 25.7;
+      if (onHorizontalRoad || onVerticalRoad) {
+        position.current.x = nextX;
+        position.current.z = nextZ;
+      }
       targetRotation.current = Math.atan2(movement.x, movement.z);
     }
     ref.current.position.lerp(position.current, 0.35);
@@ -170,7 +240,7 @@ export function Street() {
     let nearest: Shop | null = null;
     let nearestDistance = Infinity;
     SHOPS.forEach((shop) => {
-      const door = new THREE.Vector3(shop.x, 0, -4.1);
+      const door = new THREE.Vector3(shop.x, 0, shop.z + 3.9);
       const distance = door.distanceTo(position);
       if (distance < 2.4 && distance < nearestDistance) {
         nearest = shop;
@@ -209,7 +279,7 @@ export function Street() {
 
   return (
     <main className="street-page">
-      <Canvas shadows orthographic camera={{ position: [-30, 18, 18], zoom: 38, near: 0.1, far: 150 }} dpr={[1, 1.5]}>
+      <Canvas shadows orthographic camera={{ position: [-30, 18, 18], zoom: 25.33, near: 0.1, far: 150 }} dpr={[1, 1.5]}>
         <StreetScene keys={keys} paused={!!openShop} nearbyId={nearbyShop?.id ?? null} onPosition={detectShop} />
       </Canvas>
 
