@@ -15,19 +15,21 @@ import { Blog } from './pages/Blog';
 import { BlogPost } from './pages/BlogPost';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { About } from './pages/About';
+import { Street } from './pages/Street';
 import { NotFound } from './pages/NotFound';
 
 function Layout() {
   const { pathname } = useLocation();
-  const showBottomNav = pathname !== '/admin';
+  const isStreet = pathname === '/street';
+  const showBottomNav = pathname !== '/admin' && !isStreet;
 
   return (
     <>
       <Header />
-      <div style={{ flex: 1 }}>
+      <div className={isStreet ? 'street-layout' : undefined} style={{ flex: 1 }}>
         <Outlet />
       </div>
-      <Footer />
+      {!isStreet && <Footer />}
       {showBottomNav && <BottomNav />}
     </>
   );
@@ -53,6 +55,7 @@ function App() {
               <Route path="products/:id" element={<ProductDetail />} />
               <Route path="blog" element={<Blog />} />
               <Route path="blog/:id" element={<BlogPost />} />
+              <Route path="street" element={<Street />} />
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="about" element={<About />} />
               <Route path="*" element={<NotFound />} />
